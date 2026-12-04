@@ -25,6 +25,7 @@ const homeFields = {
 };
 const mediaTypes = ['cover', 'audio', 'video'];
 const fields = ['title', 'categoryId', 'projectRole', 'desc', 'en', 'details'];
+const starterPublicCount = 3;
 let client;
 let draft;
 let revision;
@@ -60,7 +61,7 @@ function button(text, handler, label) {
 
 function syncRevisions() {
   get('revisions').textContent = 'Brouillon ' + revision +
-    (published === null ? ' · Publication en attente' : ' · Version en ligne ' + published);
+    (published === null ? ' · Cartes de départ en ligne' : ' · Version en ligne ' + published);
   get('draftCount').textContent = draft.projects.length;
   get('publicCount').textContent = publishedProjectCount;
   get('categoryCount').textContent = draft.categories.length;
@@ -339,6 +340,11 @@ function captureProject(allowBlank = false) {
   const clipStart = Number(editor.elements.clipStart.value) || 0;
   const clipEnd = editor.elements.clipEnd.value ? Number(editor.elements.clipEnd.value) : null;
   if (clipEnd !== null && clipEnd <= clipStart) throw new Error('La fin de l’aperçu doit suivre le début.');
+  if (selected.isStarter && (fields.some(field => (selected[field] ?? '') !== values[field]) ||
+      JSON.stringify(selected.links ?? []) !== JSON.stringify(links) ||
+      (selected.clipStart ?? 0) !== clipStart || (selected.clipEnd ?? null) !== clipEnd)) {
+    selected.isStarter = false;
+  }
   Object.assign(selected, values, { links, clipStart, clipEnd });
 }
 
@@ -501,7 +507,7 @@ async function loadDraft() {
   draft = withDraftDefaults(row.payload, revision);
   const publicRow = requireResult(publicResult);
   published = Array.isArray(publicRow?.payload?.projects) ? publicRow.revision : null;
-  publishedProjectCount = publicRow?.payload?.projects?.length ?? 0;
+  publishedProjectCount = published === null ? starterPublicCount : publicRow.payload.projects.length;
   publishedSound = normalizeSound(publicRow?.payload?.sound);
   dirty = false;
   soundDirty = false;
@@ -593,6 +599,7 @@ async function uploadMedia(project, kind, file) {
   }));
   project.media ??= {};
   project.media[kind] = path;
+  project.isStarter = false;
   if (kind === 'audio') delete project.media.video;
   if (kind === 'video') delete project.media.audio;
 }
@@ -748,25 +755,30 @@ get('importLocal').addEventListener('click', () => run('Récupération des proje
   captureProject(true);
   const saved = JSON.parse(localStorage.getItem('portfolioProjects') || '[]');
   if (!Array.isArray(saved) || !saved.length) throw new Error('Aucun projet local à cette adresse, dans ce navigateur.');
-  const ids = new Set(draft.projects.map(project => project.id));
+  const existing = new Map(draft.projects.map(project => [project.id, project]));
   const imported = [];
+  const replacements = new Map();
   for (const item of saved) {
-    if (!Number.isSafeInteger(item.id) || !item.title || ids.has(item.id)) continue;
-    ids.add(item.id);
+    if (!Number.isSafeInteger(item.id) || !item.title) continue;
+    const previous = existing.get(item.id);
+    if (previous && !previous.isStarter) continue;
     const { hasCover, hasVideo, hasAudio, ...metadata } = item;
-    const project = { ...metadata, categoryId: item.categoryId ?? (item.tag === 'Trailer' ? 'trailer' : item.cat), media: {} };
+    const project = { ...metadata, categoryId: item.categoryId ?? (item.tag === 'Trailer' ? 'trailer' : item.cat), media: {}, isStarter: false };
     for (const [kind, exists] of [['cover', hasCover], ['audio', hasAudio], ['video', hasVideo]]) {
       if (!exists) continue;
       const file = await readLocalMedia(item.id + ':' + kind);
       if (file) await uploadMedia(project, kind, file);
     }
-    imported.push(project);
+    if (previous) replacements.set(item.id, project);
+    else imported.push(project);
+    existing.set(item.id, project);
   }
+  draft.projects = draft.projects.map(project => replacements.get(project.id) ?? project);
   draft.projects.push(...imported);
-  if (imported.length) markDirty();
-  selected ??= imported[0];
+  if (imported.length || replacements.size) markDirty();
+  selected = (selected && replacements.get(selected.id)) ?? selected ?? imported[0];
   paintProject();
-  announce(imported.length + ' projet(s) récupéré(s). Enregistre le brouillon pour les retrouver sur un autre appareil.');
+  announce(imported.length + replacements.size + ' projet(s) récupéré(s). Enregistre le brouillon pour les retrouver sur un autre appareil.');
 }));
 
 get('newProject').addEventListener('click', () => {
