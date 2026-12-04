@@ -10,6 +10,12 @@ export const profileServices = [
   { id: 'youtube', name: 'YouTube', hosts: ['youtube.com', 'youtu.be'], icon: '<path fill="currentColor" d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.7 12 4.7 12 4.7s-5.9 0-7.6.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.5 7.6.5 7.6.5s5.9 0 7.6-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8ZM10 15.3V8.7l5.7 3.3Z"/>' },
 ];
 
+export const astrenServices = [
+  ...['spotify', 'soundcloud', 'youtube', 'applemusic', 'deezer', 'tidal']
+    .map(id => profileServices.find(service => service.id === id)),
+  { id: 'bandcamp', name: 'Bandcamp', hosts: ['bandcamp.com'], icon: '<path fill="currentColor" d="M7 6h15l-5 12H2z"/>' },
+];
+
 export function profileIcon(service) {
   const graphic = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   graphic.setAttribute('viewBox', '0 0 24 24');
