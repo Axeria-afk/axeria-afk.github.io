@@ -51,6 +51,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .project-grip{touch-action:none;cursor:grab;color:#c5d5ff}
 .project-grip::before{content:"";display:inline-block;width:12px;height:18px;vertical-align:middle;background:radial-gradient(circle,currentColor 1.3px,transparent 1.7px) 0 0/6px 6px}
 .project-grip:active{cursor:grabbing}
+.project-delete{min-height:36px;border-color:#824d61;background:#3c2334;color:#ffd9e2}
+.project-delete:hover{border-color:#e08ba5;background:#51283e}
 #projects .dragging{opacity:.68}
 #projects .drop-before{box-shadow:0 -2px #a5b4fc}
 #projects .drop-after{box-shadow:0 2px #a5b4fc}

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Administration · Clément GUILLON</title>
-  <link rel="stylesheet" href="./portfolio-admin.css?v=liens-1">
-  <script type="module" src="./portfolio-admin.mjs?v=projets-3"></script>
+  <link rel="stylesheet" href="./portfolio-admin.css?v=suppression-4">
+  <script type="module" src="./portfolio-admin.mjs?v=suppression-4"></script>
 </head>
 <body>
   <header class="top">
@@ -48,9 +48,16 @@
           <label class="project-search">Rechercher <input id="projectSearch" type="search" placeholder="Nom, rôle ou catégorie"></label>
           <p class="hint" id="projectListHint">Glisse les poignées pour réorganiser les projets.</p>
           <ol id="projects"></ol>
+          <button type="button" id="undoRemoveProject" hidden>Annuler la dernière suppression</button>
         </section>
         <section class="panel project-editor">
-          <div class="row"><h2 id="editorTitle">Fiche du projet</h2><span id="projectPosition" class="state-chip" hidden></span></div>
+          <div class="row">
+            <h2 id="editorTitle">Fiche du projet</h2>
+            <div class="inline-actions">
+              <span id="projectPosition" class="state-chip" hidden></span>
+              <button type="button" class="danger project-delete" id="removeProject" hidden>Supprimer le projet</button>
+            </div>
+          </div>
           <p id="empty">Sélectionne un projet ou ajoute-en un.</p>
           <form id="project" hidden>
             <label>Titre <input name="title" maxlength="100" required></label>
@@ -83,7 +90,6 @@
                 <button id="removeCover" type="button">Retirer la pochette</button>
               </div>
             </div>
-            <button type="button" class="danger" id="removeProject">Supprimer ce projet du brouillon</button>
           </form>
         </section>
       </div>

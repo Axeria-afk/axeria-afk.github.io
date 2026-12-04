@@ -32,6 +32,7 @@ let revision;
 let published;
 let publishedProjectCount = 0;
 let selected;
+let removedProject;
 let busy = false;
 let isAdmin = false;
 let dirty = false;
@@ -310,6 +311,8 @@ function paintProjectPosition() {
   get('editorTitle').textContent = selected?.title || 'Fiche du projet';
   get('projectPosition').hidden = !selected;
   get('projectPosition').textContent = selected ? 'Projet ' + (draft.projects.indexOf(selected) + 1) : '';
+  get('removeProject').hidden = !selected;
+  get('undoRemoveProject').hidden = !removedProject;
 }
 
 function paintProject() {
@@ -512,6 +515,7 @@ async function loadDraft() {
   dirty = false;
   soundDirty = false;
   selected = draft.projects[0];
+  removedProject = undefined;
   isAdmin = true;
   login.hidden = true;
   workspace.hidden = false;
@@ -533,6 +537,7 @@ function hideEditor() {
   closeSoundPreview();
   draft = undefined;
   selected = undefined;
+  removedProject = undefined;
   workspace.hidden = true;
   get('projects').replaceChildren();
   get('categories').replaceChildren();
@@ -793,11 +798,30 @@ get('newProject').addEventListener('click', () => {
   } catch (error) { announce(error.message); }
 });
 get('removeProject').addEventListener('click', () => {
-  if (!selected || !confirm('Retirer ce projet du brouillon ?')) return;
-  draft.projects = draft.projects.filter(project => project !== selected);
+  if (!selected || busy) return;
+  const project = selected;
+  const title = project.title || 'ce projet';
+  if (!confirm('Supprimer « ' + title + ' » du brouillon ? Le site public sera mis à jour à la prochaine publication.')) return;
+  const index = draft.projects.indexOf(project);
+  if (index < 0) return;
+  removedProject = { project, index };
+  draft.projects.splice(index, 1);
+  selected = draft.projects[index] ?? draft.projects[index - 1];
   markDirty();
-  selected = draft.projects[0];
   paintProject();
+  announce('Projet retiré du brouillon. Clique sur Publier sur le site pour le retirer du portfolio public.');
+  get('undoRemoveProject').focus();
+});
+get('undoRemoveProject').addEventListener('click', () => {
+  if (!removedProject || busy) return;
+  const { project, index } = removedProject;
+  draft.projects.splice(Math.min(index, draft.projects.length), 0, project);
+  removedProject = undefined;
+  selected = project;
+  markDirty();
+  paintProject();
+  announce('Projet restauré dans le brouillon.');
+  editor.elements.title.focus();
 });
 get('removePlayback').addEventListener('click', () => {
   delete selected.media.audio;
