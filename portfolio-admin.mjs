@@ -182,6 +182,12 @@ function showMedia(project) {
   get('removeCover').hidden = !project.media?.cover;
 }
 
+function showMediaTransfer(message = '') {
+  const transfer = get('mediaTransfer');
+  transfer.hidden = !message;
+  transfer.textContent = message;
+}
+
 async function paintMediaPreview(project) {
   const version = ++mediaPreviewVersion;
   const area = get('mediaPreview');
@@ -198,7 +204,10 @@ async function paintMediaPreview(project) {
   if (version !== mediaPreviewVersion || selected !== project) return;
 
   for (const [index, kind] of kinds.entries()) {
-    if (!media[index]) continue;
+    if (!media[index]) {
+      if (kind === playback) showMediaTransfer('Le fichier est associé au projet, mais son aperçu est indisponible. Réimporte-le si nécessaire.');
+      continue;
+    }
     const element = node(kind === 'cover' ? 'img' : kind);
     if (kind === 'cover') {
       element.alt = 'Pochette du projet';
@@ -212,7 +221,12 @@ async function paintMediaPreview(project) {
       element.addEventListener('loadedmetadata', () => {
         for (const button of buttons) button.hidden = false;
       });
-      element.addEventListener('error', () => announce('Ce navigateur ne peut pas lire ce média. Essaie MP4 H.264/AAC pour une vidéo, ou MP3 pour un son.'));
+      element.addEventListener('error', () => {
+        if (version !== mediaPreviewVersion || selected !== project) return;
+        showMediaTransfer(kind === 'audio'
+          ? 'Le fichier a été reçu, mais le navigateur ne peut pas le lire. Essaie un WAV PCM ou un MP3.'
+          : 'Le fichier a été reçu, mais le navigateur ne peut pas le lire. Essaie un MP4 H.264/AAC.');
+      });
       element.addEventListener('timeupdate', () => {
         if (element.previewEnd != null && element.currentTime >= element.previewEnd) {
           element.pause();
@@ -323,6 +337,7 @@ function paintProjectPosition() {
 }
 
 function paintProject() {
+  showMediaTransfer();
   syncRevisions();
   syncProjectList();
   paintProjectPosition();
@@ -681,7 +696,7 @@ const audioContentTypes = {
 };
 const uploadChunkSize = 6 * 1024 * 1024;
 
-async function uploadProjectAudio(path, file, contentType) {
+async function uploadProjectAudio(path, file, contentType, onProgress) {
   if (!file.size) throw new Error('Le fichier audio est vide.');
   try {
     if (file.size <= uploadChunkSize) {
@@ -706,7 +721,7 @@ async function uploadProjectAudio(path, file, contentType) {
         storeFingerprintForResuming: false,
         onError: reject,
         onSuccess: resolve,
-        onProgress: (sent, total) => announce('Envoi du son… ' + Math.floor(sent / total * 100) + ' %'),
+        onProgress: (sent, total) => onProgress?.(Math.floor(sent / total * 100)),
       });
       upload.start();
     });
@@ -721,11 +736,11 @@ async function uploadProjectAudio(path, file, contentType) {
   }
 }
 
-async function uploadMedia(project, kind, file) {
+async function uploadMedia(project, kind, file, onProgress) {
   const extension = file.name?.match(/\.([a-z0-9]{1,8})$/i)?.[1]?.toLowerCase() || 'bin';
   const path = [project.id, kind, crypto.randomUUID() + '.' + extension].join('/');
   if (kind === 'audio') {
-    await uploadProjectAudio(path, file, audioContentTypes[extension] ?? (file.type || 'application/octet-stream'));
+    await uploadProjectAudio(path, file, audioContentTypes[extension] ?? (file.type || 'application/octet-stream'), onProgress);
   } else {
     requireResult(await client.storage.from(mediaBucket).upload(path, file, {
       upsert: false, ...(file.type ? { contentType: file.type } : {}),
@@ -969,13 +984,22 @@ editor.addEventListener('change', event => {
   if (!media || !file || !selected) return;
   event.target.value = '';
   run(media === 'audio' ? 'Envoi du son…' : 'Envoi du média privé…', async () => {
-    await uploadMedia(selected, media, file);
+    const sending = 'Envoi de « ' + file.name + ' »';
+    showMediaTransfer(sending + '…');
+    try {
+      await uploadMedia(selected, media, file, percent => showMediaTransfer(sending + ' — ' + percent + ' %'));
+    } catch (error) {
+      showMediaTransfer(error.message || 'L’envoi a échoué. Sélectionne à nouveau le fichier pour réessayer.');
+      throw error;
+    }
     markDirty();
     showMedia(selected);
     paintMediaPreview(selected);
-    announce(media === 'audio'
+    const message = media === 'audio'
       ? 'Son chargé. Clique sur « Enregistrer les modifications » pour le mettre en ligne.'
-      : 'Média ajouté. Enregistre les modifications pour le mettre en ligne.');
+      : 'Média ajouté. Enregistre les modifications pour le mettre en ligne.';
+    showMediaTransfer(message);
+    announce(message);
   });
 });
 get('categoryForm').addEventListener('submit', event => {
