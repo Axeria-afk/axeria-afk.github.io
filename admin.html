@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <title>Administration · Clément GUILLON</title>
   <link rel="stylesheet" href="./portfolio-admin.css?v=suppression-4">
-  <script type="module" src="./portfolio-admin.mjs?v=audio-8"></script>
+  <script type="module" src="./portfolio-admin.mjs?v=astren-1"></script>
 </head>
 <body>
   <header class="top">
@@ -26,6 +26,7 @@
       <nav class="work-tabs" aria-label="Sections de l’administration">
         <button type="button" data-panel="workProjects" aria-pressed="true">Projets</button>
         <button type="button" data-panel="workHome" aria-pressed="false">Accueil</button>
+        <button type="button" data-panel="workAstren" aria-pressed="false">Astrën</button>
         <button type="button" data-panel="workLinks" aria-pressed="false">Liens</button>
         <button type="button" data-panel="workCategories" aria-pressed="false">Catégories</button>
         <button type="button" data-panel="workSound" aria-pressed="false">Régie sonore</button>
@@ -101,6 +102,19 @@
           <label>Langue <select id="homeLanguage"><option value="fr">Français</option><option value="en">English</option></select></label>
         </div>
         <div id="homeFields" class="fields"></div>
+      </section>
+      <section id="workAstren" class="panel work-panel" hidden>
+        <h2>Page Astrën</h2>
+        <div class="fields">
+          <label>Présentation française <textarea id="astrenFr" maxlength="1600" rows="4"></textarea></label>
+          <label>Présentation anglaise <textarea id="astrenEn" maxlength="1600" rows="4"></textarea></label>
+        </div>
+        <h3>Plateformes d’écoute</h3>
+        <div id="astrenLinks" class="fields"></div>
+        <h3>Discographie</h3>
+        <p class="hint">Choisis les projets à afficher comme single, EP ou album. Leurs pochettes, extraits et liens se gèrent dans l’onglet Projets.</p>
+        <div id="astrenReleases" class="fields"></div>
+        <button id="saveAstren" type="button">Enregistrer les modifications</button>
       </section>
       <section id="workLinks" class="panel work-panel" hidden>
         <h2>Liens du portfolio</h2>
