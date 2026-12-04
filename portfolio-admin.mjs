@@ -1,4 +1,4 @@
-import { checkedLinks, connectPortfolio, mediaBucket, requireResult, normalizeSound } from './portfolio-cloud.mjs?v=liens-1';
+import { checkedConfig, checkedLinks, connectPortfolio, mediaBucket, requireResult, normalizeSound } from './portfolio-cloud.mjs?v=liens-1';
 import { synthSound, soundSlots, soundVolumes } from './portfolio-sound.mjs';
 import { profileIcon, profileServices, profileValue, readProfileLinks } from './portfolio-links.mjs';
 
@@ -674,12 +674,63 @@ function saveChanges() {
   });
 }
 
+const audioContentTypes = {
+  mp3: 'audio/mpeg', wav: 'audio/wav', flac: 'audio/flac', m4a: 'audio/mp4',
+  aac: 'audio/aac', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg',
+  aif: 'audio/aiff', aiff: 'audio/aiff', webm: 'audio/webm',
+};
+const uploadChunkSize = 6 * 1024 * 1024;
+
+async function uploadProjectAudio(path, file, contentType) {
+  if (!file.size) throw new Error('Le fichier audio est vide.');
+  try {
+    if (file.size <= uploadChunkSize) {
+      requireResult(await client.storage.from(mediaBucket).upload(path, file.slice(0, file.size, contentType), {
+        upsert: false, contentType,
+      }));
+      return;
+    }
+
+    const config = checkedConfig();
+    const { session } = requireResult(await client.auth.getSession());
+    if (!session) throw new Error('Reconnecte-toi pour envoyer le fichier audio.');
+    const { Upload } = await import('https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/+esm');
+    const endpoint = config.url.replace('.supabase.co', '.storage.supabase.co') + '/storage/v1/upload/resumable';
+    await new Promise((resolve, reject) => {
+      const upload = new Upload(file, {
+        endpoint,
+        headers: { authorization: 'Bearer ' + session.access_token, apikey: config.key },
+        metadata: { bucketName: mediaBucket, objectName: path, contentType, cacheControl: '3600' },
+        chunkSize: uploadChunkSize,
+        retryDelays: [0, 1000, 3000, 5000],
+        storeFingerprintForResuming: false,
+        onError: reject,
+        onSuccess: resolve,
+        onProgress: (sent, total) => announce('Envoi du son… ' + Math.floor(sent / total * 100) + ' %'),
+      });
+      upload.start();
+    });
+  } catch (error) {
+    const status = Number(error.originalResponse?.getStatus() ?? error.statusCode ?? error.status);
+    if (status === 413 || /maximum allowed size|payload too large|file size limit/i.test(error.message)) {
+      throw new Error('Ce fichier dépasse la limite de stockage du site. Exporte une version MP3 plus légère et réessaie.');
+    }
+    if (status === 415) throw new Error('Le stockage a refusé ce format audio. Essaie un fichier MP3.');
+    if (status === 401 || status === 403) throw new Error('L’envoi audio a été refusé. Reconnecte-toi à l’administration et réessaie.');
+    throw new Error('Échec de l’envoi audio. ' + (error.originalResponse ? 'Réessaie après avoir vérifié ta connexion.' : error.message));
+  }
+}
+
 async function uploadMedia(project, kind, file) {
   const extension = file.name?.match(/\.([a-z0-9]{1,8})$/i)?.[1]?.toLowerCase() || 'bin';
   const path = [project.id, kind, crypto.randomUUID() + '.' + extension].join('/');
-  requireResult(await client.storage.from(mediaBucket).upload(path, file, {
-    upsert: false, ...(file.type ? { contentType: file.type } : {}),
-  }));
+  if (kind === 'audio') {
+    await uploadProjectAudio(path, file, audioContentTypes[extension] ?? (file.type || 'application/octet-stream'));
+  } else {
+    requireResult(await client.storage.from(mediaBucket).upload(path, file, {
+      upsert: false, ...(file.type ? { contentType: file.type } : {}),
+    }));
+  }
   project.media ??= {};
   project.media[kind] = path;
   project.isStarter = false;
@@ -916,13 +967,15 @@ editor.addEventListener('change', event => {
   const { media } = event.target.dataset;
   const file = event.target.files?.[0];
   if (!media || !file || !selected) return;
-  run('Envoi du média privé…', async () => {
+  event.target.value = '';
+  run(media === 'audio' ? 'Envoi du son…' : 'Envoi du média privé…', async () => {
     await uploadMedia(selected, media, file);
     markDirty();
     showMedia(selected);
     paintMediaPreview(selected);
-    event.target.value = '';
-    announce('Média ajouté. Enregistre les modifications pour le mettre en ligne.');
+    announce(media === 'audio'
+      ? 'Son chargé. Clique sur « Enregistrer les modifications » pour le mettre en ligne.'
+      : 'Média ajouté. Enregistre les modifications pour le mettre en ligne.');
   });
 });
 get('categoryForm').addEventListener('submit', event => {
