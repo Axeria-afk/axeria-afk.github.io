@@ -16,6 +16,12 @@ export const astrenServices = [
   { id: 'bandcamp', name: 'Bandcamp', hosts: ['bandcamp.com'], icon: '<path fill="currentColor" d="M7 6h15l-5 12H2z"/>' },
 ];
 
+export const projectServices = [
+  ...['youtube', 'spotify', 'deezer', 'tidal', 'applemusic']
+    .map(id => profileServices.find(service => service.id === id)),
+  { id: 'tiktok', name: 'TikTok', hosts: ['tiktok.com'], icon: '<path fill="currentColor" d="M14 2h3a5 5 0 0 0 5 5v3a8 8 0 0 1-5-1.7v7.2a5.5 5.5 0 1 1-5.5-5.5H13v3h-1.5a2.5 2.5 0 1 0 2.5 2.5V2Z"/>' },
+];
+
 export function profileIcon(service) {
   const graphic = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   graphic.setAttribute('viewBox', '0 0 24 24');
