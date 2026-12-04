@@ -275,7 +275,7 @@
 }
 .logo-particles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .particle-depth-0{stroke:#94abeb}.particle-depth-1{stroke:#e8f0ff}.particle-depth-2{stroke:#bdf9f7}
-</style></head><body>
+.project-video-mode{margin:0 0 12px}</style></head><body>
 <dialog class="intro is-waiting" id="siteIntro" aria-label="Clément GUILLON · Astrën">
   <div class="intro-background" aria-hidden="true"></div>
   <div class="intro-scene">
@@ -559,13 +559,18 @@ document.addEventListener('click',event=>{
 window.addEventListener('storage',event=>{
   if(event.key===visitKey||event.key?.startsWith(likeKeyPrefix)||event.key===null)updateEngagement();
 });
-function card(p){return `<article class="card" data-open-project="${Number(p.id)}"><div class="cover ${p.hasCover?'has-media':''}" style="--glow:${p.glow}">${projectCover(p)}${cardTags(p)}<b>${safe(p.title)}</b></div><div class="cardbody"><div class="meta">${safe(categoryName(p).toUpperCase())} · #${projects.indexOf(p)+1}</div><p>${safe(lang==='en'?(p.en||p.desc):p.desc)}</p>${p.hasVideo?projectPlayer(p):p.hasAudio?audioPlayer(p):`<div class="playrow"><button class="round" title="${safe(t('demoAudio'))}" onclick="alert('${lang==='fr'?'Aucun fichier audio n’est encore connecté à cette maquette.':'No audio file is connected to this mockup yet.'}')">▶</button><div class="bars">${wave()}</div><span class="hint">--:--</span></div>`}${platformCards(p)}<div class="cardfoot">${likeButton(p)}<button class="smallbtn" onclick="projectInfo(${Number(p.id)})">${lang==='fr'?'Voir le projet':'View project'} ↗</button></div></div></article>`};function projectInfo(id){
+function card(p){return `<article class="card" data-open-project="${Number(p.id)}"><div class="cover ${p.hasCover?'has-media':''}" style="--glow:${p.glow}">${projectCover(p)}${cardTags(p)}<b>${safe(p.title)}</b></div><div class="cardbody"><div class="meta">${safe(categoryName(p).toUpperCase())} · #${projects.indexOf(p)+1}</div><p>${safe(lang==='en'?(p.en||p.desc):p.desc)}</p>${p.hasVideo?'':p.hasAudio?audioPlayer(p):`<div class="playrow"><button class="round" title="${safe(t('demoAudio'))}" onclick="alert('${lang==='fr'?'Aucun fichier audio n’est encore connecté à cette maquette.':'No audio file is connected to this mockup yet.'}')">▶</button><div class="bars">${wave()}</div><span class="hint">--:--</span></div>`}${platformCards(p)}<div class="cardfoot">${likeButton(p)}<button class="smallbtn" onclick="projectInfo(${Number(p.id)})">${lang==='fr'?'Voir le projet':'View project'} ↗</button></div></div></article>`};function projectInfo(id){
   const project=projects.find(item=>Number(item.id)===id);
   if(!project)return;
   const dialog=document.getElementById('projectDetailsDialog');
   document.getElementById('projectDetailsTitle').textContent=project.title;
   const body=document.getElementById('projectDetailsBody');
-  body.innerHTML='<div class="project-detail-actions">'+likeButton(project)+'</div>'+(project.hasVideo?projectPlayer(project,false):project.hasAudio?audioPlayer(project,false):'')+
+  const hasVideoExcerpt=project.hasVideo&&(Number(project.clipStart)>0||project.clipEnd!=null);
+  const videoMode=hasVideoExcerpt
+    ? '<button type="button" class="smallbtn project-video-mode" data-video-mode>'+(lang==='fr'?'Voir la vidéo entière':'Watch full video')+'</button>'
+    : '';
+  body.innerHTML='<div class="project-detail-actions">'+likeButton(project)+'</div>'+
+    (project.hasVideo?projectPlayer(project,hasVideoExcerpt)+videoMode:project.hasAudio?audioPlayer(project,false):'')+
     (project.projectRole?'<p><strong>'+safe(t('role'))+'</strong><br>'+safe(project.projectRole)+'</p>':'')+
     '<p class="project-details-text">'+safe(project.details||(lang==='en'?(project.en||project.desc):project.desc))+'</p>';
   const links=document.createElement('ul');
@@ -585,6 +590,20 @@ function card(p){return `<article class="card" data-open-project="${Number(p.id)
     links.append(item);
   }
   if(links.children.length)body.append(links);
+  const modeButton=body.querySelector('[data-video-mode]');
+  if(modeButton){
+    let preview=true;
+    modeButton.addEventListener('click',()=>{
+      const video=body.querySelector('video');
+      video.pause();
+      preview=!preview;
+      video.outerHTML=projectPlayer(project,preview);
+      modeButton.textContent=preview
+        ? (lang==='fr'?'Voir la vidéo entière':'Watch full video')
+        : (lang==='fr'?'Revenir à l’aperçu':'Back to preview');
+      hydrateProjectMedia(body);
+    });
+  }
   dialog.addEventListener('close',()=>body.replaceChildren(),{once:true});
   dialog.showModal();
   hydrateProjectMedia(body);
