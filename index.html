@@ -385,7 +385,7 @@
 })();
 </script>
 
-<header class="top"><div class="shell topin"><a href="#home" class="logo" onclick="go('home')">CLÉMENT GUILLON<span>.</span></a><nav id="nav"><a class="navlink active" href="#home" data-nav="home" data-i18n="navHome">Accueil</a><a class="navlink" href="#projects" data-nav="projects" data-i18n="navProjects">Projets</a><a class="navlink" href="#astren" data-nav="astren">Astrën</a><a class="navlink" href="#reviews" data-nav="reviews" data-i18n="navReviews">Avis</a><a class="navlink" href="#contact" data-nav="contact" data-i18n="navContact">Contact</a><a class="navlink" href="#admin" data-nav="admin" data-i18n="navAdmin">Administration</a></nav><div class="actions"><button type="button" class="tiny sound-toggle" id="siteSoundToggle" aria-pressed="false" title="Son du site">♪</button><button class="tiny hamb" aria-label="Menu" onclick="document.getElementById('nav').classList.toggle('open')">☰</button></div></div></header>
+<header class="top"><div class="shell topin"><a href="#home" class="logo" onclick="go('home')">CLÉMENT GUILLON<span>.</span></a><nav id="nav"><a class="navlink active" href="#home" data-nav="home" data-i18n="navHome">Accueil</a><a class="navlink" href="#projects" data-nav="projects" data-i18n="navProjects">Projets</a><a class="navlink" href="#astren" data-nav="astren">Astrën</a><a class="navlink" href="#reviews" data-nav="reviews" data-i18n="navReviews">Avis</a><a class="navlink" href="#contact" data-nav="contact" data-i18n="navContact">Contact</a></nav><div class="actions"><button type="button" class="tiny sound-toggle" id="siteSoundToggle" aria-pressed="false" title="Son du site">♪</button><button class="tiny hamb" aria-label="Menu" onclick="document.getElementById('nav').classList.toggle('open')">☰</button></div></div></header>
 <main>
 <div id="home" class="view active"><div class="hero"><div class="shell hero-inner"><div><div class="eyebrow" data-i18n="heroEyebrow">PORTFOLIO — SON & IMAGE</div><h1><span data-intro-target data-home-text="firstName">Clément</span> <span class="surname" data-intro-target data-home-text="lastName">GUILLON</span><span style="color:#a5b4fc">.</span></h1><h2 data-i18n="heroTitle">Technicien Son Multidisciplinaire</h2><p class="specialties" data-home-text="specialties">Sound designer, sound recorder, dub recorder, sound composer, etc.</p><p class="lede" data-i18n="heroText">Je crée des univers sonores pour l'image, la musique et les expériences immersives. Découvrez mon travail et mon univers artistique Astrën.</p><div class="buttons"><button class="btn home-action primary" onclick="go('projects')" data-i18n="seeProjects">Découvrir mes projets ↗</button><button class="btn home-action" onclick="go('contact')" data-i18n="contactMe">Me contacter</button></div></div><div class="hero-stage" id="heroStage">
   <figure class="hero-emblem" role="img" aria-label="Logo Astrën"><div class="hero-emblem-crop"><svg class="logo-particles" viewBox="395 299 482 439" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round">
@@ -398,56 +398,12 @@
 <div id="astren" class="view"><section class="shell"><div class="astren"><div><div class="eyebrow" data-i18n="artistLabel">MON IDENTITÉ ARTISTIQUE</div><strong>ASTRËN</strong><p data-i18n="artistFull">Compositions musicales, identités sonores et expérimentations. Cet espace accueillera les morceaux, pochettes et liens vers les sorties officielles.</p><div class="socials"><span class="social" aria-disabled="true">Spotify · à relier</span><span class="social" aria-disabled="true">SoundCloud · à relier</span><span class="social" aria-disabled="true">Bandcamp · à relier</span><span class="social" aria-disabled="true">YouTube · à relier</span></div></div><img class="astren-art" src="./astren-logo.png" alt="Logo Astrën" width="240" height="240" loading="lazy" decoding="async"></div><div style="margin-top:35px" class="panel"><h4 data-i18n="comingTracks">Discographie à compléter</h4><p class="muted" data-i18n="comingTracksText">Tu pourras ajouter ici des singles, EP et albums depuis l'administration, avec visuels et lecteurs audio.</p></div></section></div>
 <div id="reviews" class="view"><section class="shell"><div class="eyebrow" data-i18n="feedbackLabel">PARTAGES & COLLABORATIONS</div><h3 data-i18n="reviewsTitle">Avis & recommandations</h3><div class="cols"><div class="panel"><h4 data-i18n="reviewPro">Laisser une recommandation professionnelle</h4><p class="muted" data-i18n="reviewInfo">Pour les entreprises, réalisateurs, équipes et collaborateurs ayant travaillé avec moi.</p><form id="reviewForm"><label class="field"><span data-i18n="yourName">Votre nom</span><input name="name" required maxlength="80"></label><label class="field"><span data-i18n="company">Entreprise ou organisation</span><input name="company" maxlength="100"></label><label class="field"><span data-i18n="role">Votre fonction</span><input name="role" maxlength="80"></label><label class="field"><span data-i18n="reviewMsg">Votre témoignage</span><textarea name="message" required minlength="10" maxlength="1500"></textarea></label><button class="btn primary" type="submit" data-i18n="submitReview">Soumettre pour modération</button></form></div><div class="panel"><h4 data-i18n="reviewPublished">Recommandations publiées</h4><p class="muted" data-i18n="noReviews">Aucune recommandation publiée dans cette démonstration. Les témoignages seront vérifiés avant affichage.</p><div id="reviewPublic"></div></div></div></section></div>
 <div id="contact" class="view"><section class="shell"><div class="eyebrow" data-i18n="collabLabel">ÉCHANGEONS</div><h3 data-i18n="contactTitle">Contact & collaborations</h3><div class="cols"><div class="panel"><h4 data-i18n="workTogether">Un projet sonore en tête ?</h4><p class="muted" data-i18n="contactText">Un film, un jeu, une composition ou une collaboration ? Utilisez le formulaire pour préparer votre message.</p><form id="contactForm"><label class="field"><span data-i18n="yourName">Votre nom</span><input name="name" required></label><label class="field">Email<input type="email" name="email" required></label><label class="field"><span data-i18n="subject">Sujet</span><input name="subject" required></label><label class="field">Message<textarea name="message" required></textarea></label><button class="btn primary" type="submit" data-i18n="prepareEmail">Préparer un email ↗</button></form><p class="hint" data-i18n="emailDisclaimer">Démo : ouvre ton application mail, sans serveur d'envoi configuré.</p></div><div class="panel"><h4 data-i18n="findMe">Retrouvez-moi</h4><p class="muted" data-i18n="socialDisclaimer">Les liens seront activés lorsque tu auras renseigné tes profils dans l'administration.</p><div class="socials"><span class="social" aria-disabled="true">in · LinkedIn</span><span class="social" aria-disabled="true">▶ · YouTube</span><span class="social" aria-disabled="true">♫ · Spotify</span><span class="social" aria-disabled="true">☁ · SoundCloud</span><span class="social" aria-disabled="true">◎ · Instagram</span><span class="social" aria-disabled="true">◉ · Bandcamp</span></div><button class="btn" style="margin-top:28px" onclick="go('reviews')" data-i18n="leaveRec">Laisser une recommandation →</button></div></div></section></div>
-<div id="admin" class="view"><section class="shell"><div class="eyebrow" data-i18n="adminLabel">ESPACE DE DÉMONSTRATION</div><h3 data-i18n="adminTitle">Tableau de bord</h3><div class="notice" data-i18n="adminWarning">⚠️ Ceci est une maquette locale sans authentification ni base de données. Ne renseigne pas de données confidentielles. Les changements de démonstration restent dans ce navigateur.</div><div class="admin-dash" style="margin-top:18px"><div class="stat"><span class="muted" data-i18n="projectsTotal">Projets</span><b id="countProjects">3</b></div><div class="stat"><span class="muted" data-i18n="visitsTotal">Visites (locales)</span><b id="countVisits">0</b></div><div class="stat"><span class="muted" data-i18n="likesTotal">Likes (locaux)</span><b id="countLikes">0</b></div></div><div class="cols"><div class="panel"><h4 data-i18n="manageProjects">Gérer les projets & le classement</h4><p class="muted" data-i18n="manageExplainer">Utilise les flèches pour réordonner les cartes. Les modifications de démonstration sont enregistrées localement.</p><div id="adminProjects"></div><button type="button" class="btn primary add-post" id="addPost" aria-label="Ajouter un projet">+</button> <button type="button" class="btn" id="manageTags" data-i18n="manageTags">Gérer les catégories</button> <button type="button" class="btn" id="editHome" data-i18n="editHome">Modifier l’accueil</button> <button type="button" class="btn" id="openSiteAudio" data-i18n="siteAudio">Régie sonore</button>
-<div class="order-bubble" id="orderBubble" hidden><span id="orderStatus" role="status"></span> <button type="button" class="btn primary" id="saveOrder" data-i18n="saveOrder">Enregistrer</button></div>
-<dialog id="postDialog" class="post-dialog" aria-labelledby="postDialogTitle">
-<header class="post-heading"><div><h4 id="postDialogTitle" data-i18n="newPostTitle">Ajouter un projet</h4>
-<p class="post-subtitle" data-i18n="postTypePrompt">Choisis le média principal du projet.</p></div>
-<button type="button" class="post-close" id="closePost" aria-label="Fermer">×</button></header>
-<div class="post-types" role="group" aria-labelledby="postDialogTitle">
-<button type="button" class="post-option" data-post-type="audio" aria-pressed="false"><span class="post-icon sound-icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><strong data-i18n="postAudio">Son</strong><span class="option-caption" data-i18n="audioCaption">Morceau ou extrait audio</span></button>
-<button type="button" class="post-option" data-post-type="video" aria-pressed="false"><span class="post-icon video-icon" aria-hidden="true"></span><strong data-i18n="postVideo">Vidéo</strong><span class="option-caption" data-i18n="videoCaption">Film ou aperçu vidéo</span></button>
-</div>
-<form id="projectForm" hidden><label class="field"><span data-i18n="projectName">Titre</span><input name="title" required maxlength="55"></label><label class="field"><span data-i18n="shortDesc">Description courte</span><input name="description" required maxlength="130"></label><label class="field"><span data-i18n="category">Catégorie</span><select name="category"></select></label><label class="field"><span data-i18n="projectCover">Image de couverture</span><input type="file" name="cover" accept="image/jpeg,image/png,image/webp,image/avif"></label><label class="field"><span id="postMediaLabel">Fichier média</span><input type="file" name="media"></label><p class="hint" data-i18n="mediaCompatibility">La lecture dépend des formats pris en charge par le navigateur.</p><fieldset class="clip-fields"><legend data-i18n="clipTitle">Passage de l’aperçu</legend>
-<label class="field"><span data-i18n="clipStart">Début (secondes)</span><input name="clipStart" type="number" min="0" step="0.1" placeholder="0"></label>
-<label class="field"><span data-i18n="clipEnd">Fin (secondes)</span><input name="clipEnd" type="number" min="0" step="0.1" placeholder="Facultatif"></label>
-<div id="clipPicker" class="clip-picker" hidden></div></fieldset>
-<label class="field"><span data-i18n="role">Ton rôle</span><input name="projectRole" maxlength="160"></label>
-<label class="field"><span data-i18n="projectDetails">Descriptif détaillé</span><textarea name="details" maxlength="5000"></textarea></label>
-<fieldset class="platform-fields"><legend data-i18n="projectPlatforms">Plateformes</legend><div id="platformButtons" class="platform-links"></div><div id="platformInputs"></div></fieldset>
-<p class="hint" id="projectMediaStatus" role="status"></p><button class="btn primary" type="submit" data-i18n="createDemo">Créer une carte démo</button></form></dialog></div><div class="panel"><h4 data-i18n="moderation">Modération des recommandations</h4><p class="muted" data-i18n="modExplainer">Les recommandations saisies dans cette démo arrivent ici. Approuver les rend visibles sur la page Avis.</p><div id="pendingReviews"></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h4 data-i18n="featureTodo">Fonctions prévues pour le vrai site</h4><p class="adminaside" data-i18n="featureList">Connexion sécurisée · médias audio/vidéo · formes d'onde interactives · commentaires par projet · votes et favoris protégés contre les abus · traductions éditables · envoi de messages · gestion des liens sociaux.</p><button class="smallbtn" onclick="resetDemo()" data-i18n="resetDemo">Réinitialiser les données de démo</button></div></div></section></div>
-</main><dialog id="siteAudioDialog" class="post-dialog site-audio-dialog" aria-labelledby="siteAudioTitle">
-<header class="post-heading"><div><h4 id="siteAudioTitle" data-i18n="siteAudio">Régie sonore</h4><p class="post-subtitle" id="siteAudioSubtitle">Son de l’intro, transitions et ambiances.</p></div><form method="dialog"><button class="post-close" aria-label="Fermer">×</button></form></header>
-<dl class="audio-timing"><div><dt id="timingIntroLabel">Intro animée</dt><dd id="timingIntroValue">2,35 s + fondu final de 0,56 à 0,68 s</dd></div><div><dt id="timingTransitionLabel">Transition d’onglet</dt><dd id="timingTransitionValue">0,22 s</dd></div><div><dt id="timingFadeLabel">Fondu des ambiances</dt><dd id="timingFadeValue"></dd></div></dl>
-<form id="siteFadeForm" class="site-fade-form">
-<label class="field"><span id="audioFadeLabel">Durée du fondu entre les ambiances</span>
-<input id="siteFadeDuration" name="duration" type="range" min="0" max="10" step=".05" value=".85" aria-describedby="siteFadeOutput">
-<output id="siteFadeOutput" for="siteFadeDuration">0,85 s</output></label>
-<button class="smallbtn" type="submit" id="saveSiteFade">Enregistrer le fondu</button>
-<p class="hint" id="siteFadeStatus" role="status"></p></form>
-<form id="siteAudioForm">
-<label class="field"><span id="audioSlotLabel">Élément sonore</span><select name="slot" id="siteAudioSlot"></select></label>
-<div class="audio-edit"><label class="field"><span id="audioFileLabel">Remplacer le son</span><input name="file" type="file" accept="audio/*"></label>
-<label class="field"><span id="audioVolumeLabel">Volume</span><input name="volume" type="range" min="0" max="100" step="1"></label>
-</div>
-<p class="hint" id="siteAudioStatus" role="status"></p>
-<div class="row"><div class="audio-buttons"><button type="button" class="smallbtn" id="previewSiteAudio">Écouter</button><button type="button" class="smallbtn" id="restoreSiteAudio">Son intégré</button></div><button type="submit" class="btn primary" data-i18n="saveOrder">Enregistrer</button></div>
-</form></dialog><dialog id="homeEditor" class="post-dialog home-editor" aria-labelledby="homeEditorTitle">
-<header class="post-heading"><h4 id="homeEditorTitle" data-i18n="editHome">Modifier l’accueil</h4><form method="dialog"><button class="post-close" aria-label="Fermer">×</button></form></header>
-<form id="homeEditorForm">
-<label class="field home-language"><span data-i18n="homeEditorLanguage">Langue des textes</span><select id="homeEditorLanguage"><option value="fr">Français</option><option value="en">English</option></select></label>
-<div id="homeEditorFields"></div><p class="hint" id="homeEditorStatus" role="status"></p>
-<div class="row"><button type="button" class="smallbtn" id="homeRestore" data-i18n="homeRestore">Rétablir les textes d’origine</button><button type="submit" class="btn primary" data-i18n="saveOrder">Enregistrer</button></div>
-</form></dialog><dialog id="tagsDialog" class="post-dialog" aria-labelledby="tagsTitle">
-<header class="post-heading"><h4 id="tagsTitle" data-i18n="manageTags">Gérer les catégories</h4><form method="dialog"><button class="post-close" aria-label="Fermer">×</button></form></header>
-<form id="newTagForm" class="tag-edit-row"><label class="field"><span data-i18n="newTag">Nouvelle catégorie</span><input name="name" maxlength="32" required></label><button type="submit" class="btn primary" data-i18n="addTag">Créer</button></form>
-<p id="tagsStatus" role="status" class="hint"></p><div id="tagList" class="tag-list"></div>
-</dialog><dialog id="projectDetailsDialog" class="post-dialog project-details" aria-labelledby="projectDetailsTitle">
+</main><dialog id="projectDetailsDialog" class="post-dialog project-details" aria-labelledby="projectDetailsTitle">
 <header class="post-heading"><h4 id="projectDetailsTitle"></h4><form method="dialog"><button class="post-close" aria-label="Fermer">×</button></form></header>
 <div id="projectDetailsBody"></div></dialog><footer class="footer"><div class="shell row"><span>© <span id="year"></span> Clément GUILLON · Astrën</span><span data-i18n="footerText">Maquette interactive · Données enregistrées dans ce navigateur</span></div></footer>
 <script>
 const copy={fr:{navHome:'Accueil',navProjects:'Projets',navReviews:'Avis',navContact:'Contact',navAdmin:'Administration',heroEyebrow:'PORTFOLIO — SON & IMAGE',heroTitle:'Technicien Son Multidisciplinaire',heroText:'Je crée des univers sonores pour l’image, la musique et les expériences immersives. Découvrez mon travail et mon univers artistique Astrën.',seeProjects:'Découvrir mes projets ↗',contactMe:'Me contacter',featuredLabel:'SÉLECTION PERSONNELLE',featuredTitle:'Projets à la une',allProjects:'Tous les projets →',artistLabel:'MON IDENTITÉ ARTISTIQUE',artistText:'Un espace pour mes compositions, mes sorties musicales et mon expérimentation sonore.',discoverArtist:'Découvrir Astrën ↗',projectLabel:'CRÉATIONS',projectsTitle:'Mes projets',projectsIntro:'Explorez mes réalisations, écoutez les extraits et partagez votre ressenti.',filterAll:'Tous',filterMusic:'Composition',filterFilm:'Audiovisuel',artistFull:'Compositions musicales, identités sonores et expérimentations. Cet espace accueillera les morceaux, pochettes et liens vers les sorties officielles.',comingTracks:'Discographie à compléter',comingTracksText:'Tu pourras ajouter ici des singles, EP et albums depuis l’administration, avec visuels et lecteurs audio.',feedbackLabel:'PARTAGES & COLLABORATIONS',reviewsTitle:'Avis & recommandations',reviewPro:'Laisser une recommandation professionnelle',reviewInfo:'Pour les entreprises, réalisateurs, équipes et collaborateurs ayant travaillé avec moi.',yourName:'Votre nom',company:'Entreprise ou organisation',role:'Votre fonction',reviewMsg:'Votre témoignage',submitReview:'Soumettre pour modération',reviewPublished:'Recommandations publiées',noReviews:'Aucune recommandation publiée pour le moment.',collabLabel:'ÉCHANGEONS',contactTitle:'Contact & collaborations',workTogether:'Un projet sonore en tête ?',contactText:'Un film, un jeu, une composition ou une collaboration ? Utilisez le formulaire pour préparer votre message.',subject:'Sujet',prepareEmail:'Préparer un email ↗',emailDisclaimer:'Démo : ouvre votre application mail, sans serveur d’envoi configuré.',findMe:'Retrouvez-moi',socialDisclaimer:'Les liens seront activés lorsque les profils réels auront été renseignés.',leaveRec:'Laisser une recommandation →',adminLabel:'ESPACE DE DÉMONSTRATION',adminTitle:'Tableau de bord',adminWarning:'⚠️ Ceci est une maquette locale sans authentification ni base de données. Ne renseignez pas de données confidentielles. Les changements de démonstration restent dans ce navigateur.',projectsTotal:'Projets',visitsTotal:'Visites (locales)',likesTotal:'Likes (locaux)',likeProject:'Aimer le projet',unlikeProject:'Retirer le like',reviewsPending:'Avis en attente (démo)',supportedLanguages:'Langues',manageProjects:'Gérer les projets & le classement',manageExplainer:'Glisse la poignée à six points. Au clavier, utilise les flèches haut et bas sur la poignée.',clipTitle:'Passage de l’aperçu',clipStart:'Début (secondes)',clipEnd:'Fin (secondes)',projectDetails:'Descriptif détaillé',projectLinks:'Liens du projet (un lien HTTPS par ligne)',projectPlatforms:'Plateformes',manageTags:'Gérer les catégories',projectTags:'Catégorie',newTag:'Nouvelle catégorie',addTag:'Créer',siteAudio:'Régie sonore',editHome:'Modifier l’accueil',homeEditorLanguage:'Langue des textes',homeRestore:'Rétablir les textes d’origine',newPostTitle:'Ajouter un projet',postTypePrompt:'Choisis le média principal du projet.',audioCaption:'Morceau ou extrait audio',videoCaption:'Film ou aperçu vidéo',postAudio:'Son',postVideo:'Vidéo',saveOrder:'Enregistrer',mediaCompatibility:'La lecture dépend des formats pris en charge par le navigateur.',addProject:'Ajouter un projet (démo)',projectName:'Titre',shortDesc:'Description courte',category:'Catégorie',projectCover:'Image de couverture',projectVideo:'Aperçu vidéo',createDemo:'Créer une carte démo',moderation:'Modération des recommandations',modExplainer:'Les recommandations saisies dans cette démo arrivent ici. Approuver les rend visibles sur la page Avis.',featureTodo:'Fonctions prévues pour le vrai site',featureList:'Connexion sécurisée · médias audio/vidéo · formes d’onde interactives · commentaires par projet · votes et favoris protégés contre les abus · traductions éditables · envoi de messages · gestion des liens sociaux.',resetDemo:'Réinitialiser les données de démo',footerText:'Maquette interactive · Données enregistrées dans ce navigateur',demoAudio:'Extrait audio non disponible',preview:'Aperçu du projet',demoNote:'Maquette : médias à importer',approval:'Approuver',reject:'Refuser',pendingNone:'Aucun avis en attente.',reviewSent:'Recommandation envoyée dans la file de modération de cette démo.'},en:{navHome:'Home',navProjects:'Projects',navReviews:'Reviews',navContact:'Contact',navAdmin:'Admin',heroEyebrow:'PORTFOLIO — SOUND & VISION',heroTitle:'Multidisciplinary Sound Technician',heroText:'I create sound worlds for film, music and immersive experiences. Explore my work and my artist project Astrën.',seeProjects:'Explore my work ↗',contactMe:'Get in touch',featuredLabel:'PERSONAL SELECTION',featuredTitle:'Featured projects',allProjects:'All projects →',artistLabel:'MY ARTIST IDENTITY',artistText:'A space for my compositions, music releases and sonic experimentation.',discoverArtist:'Discover Astrën ↗',projectLabel:'CREATIVE WORK',projectsTitle:'My projects',projectsIntro:'Browse my work, listen to excerpts and share your thoughts.',filterAll:'All',filterMusic:'Composition',filterFilm:'Film & video',artistFull:'Music compositions, sonic identities and experimentation. This space will feature tracks, artworks and official release links.',comingTracks:'Discography coming soon',comingTracksText:'Singles, EPs and albums can be added from the dashboard with artwork and audio players.',feedbackLabel:'FEEDBACK & COLLABORATIONS',reviewsTitle:'Reviews & recommendations',reviewPro:'Leave a professional recommendation',reviewInfo:'For companies, directors, teams and collaborators who have worked with me.',yourName:'Your name',company:'Company or organization',role:'Your role',reviewMsg:'Your testimonial',submitReview:'Submit for approval',reviewPublished:'Published recommendations',noReviews:'No published recommendations yet.',collabLabel:'LET’S CONNECT',contactTitle:'Contact & collaborations',workTogether:'Have a sound project in mind?',contactText:'Film, game, music or collaboration? Use this form to draft your message.',subject:'Subject',prepareEmail:'Prepare an email ↗',emailDisclaimer:'Demo: opens your mail app; no sending server is configured.',findMe:'Find me online',socialDisclaimer:'Links will be enabled when real social profiles are provided.',leaveRec:'Leave a recommendation →',adminLabel:'DEMO ENVIRONMENT',adminTitle:'Dashboard',adminWarning:'⚠️ This is a local mockup with no login or database. Do not enter confidential information. Demo changes stay in this browser.',projectsTotal:'Projects',visitsTotal:'Visits (local)',likesTotal:'Likes (local)',likeProject:'Like the project',unlikeProject:'Remove like',reviewsPending:'Pending recommendations (demo)',supportedLanguages:'Languages',manageProjects:'Manage projects & ranking',manageExplainer:'Drag the six-dot handle or use its up and down arrow keys.',clipTitle:'Preview segment',clipStart:'Start (seconds)',clipEnd:'End (seconds)',projectDetails:'Full description',projectLinks:'Project links (one HTTPS link per line)',projectPlatforms:'Platforms',manageTags:'Manage categories',projectTags:'Category',newTag:'New category',addTag:'Create',siteAudio:'Sound settings',editHome:'Edit the homepage',homeEditorLanguage:'Text language',homeRestore:'Restore default text',newPostTitle:'Add a project',postTypePrompt:'Choose the main media for this project.',audioCaption:'Track or audio clip',videoCaption:'Film or video preview',postAudio:'Audio',postVideo:'Video',saveOrder:'Save',mediaCompatibility:'Playback depends on which formats your browser supports.',addProject:'Add project (demo)',projectName:'Title',shortDesc:'Short description',category:'Category',projectCover:'Cover image',projectVideo:'Video preview',createDemo:'Create demo card',moderation:'Review moderation',modExplainer:'Recommendations submitted in this demo appear here. Approving them shows them on the Reviews page.',featureTodo:'Features for the real website',featureList:'Secure login · audio/video uploads · interactive waveforms · project comments · abuse-resistant ratings and favorites · editable translations · contact delivery · social link management.',resetDemo:'Reset demo data',footerText:'Interactive demo · Data stored in this browser',demoAudio:'No audio excerpt attached',preview:'Project overview',demoNote:'Mockup: media still to add',approval:'Approve',reject:'Reject',pendingNone:'No pending reviews.',reviewSent:'Recommendation placed in this demo’s moderation queue.'}};
-const deviceLanguage=(navigator.languages?.[0]||navigator.language||'fr').toLowerCase().split('-')[0];const lang=deviceLanguage==='en'?'en':'fr';let filter='all';const base=[{id:1,title:'Azureus',desc:'Bande-annonce — création sonore et composition musicale.',en:'Trailer — sound design and original music.',cat:'film',glow:'#4f91c4',tag:'Trailer',rank:1},{id:2,title:'Sound Explorations',desc:'Textures, bruitages et expérimentations sonores.',en:'Textures, foley and experimental soundscapes.',cat:'sound',glow:'#7397cb',tag:'Sound design',rank:2},{id:3,title:'Original Compositions',desc:'Sélection de compositions originales.',en:'A selection of original music compositions.',cat:'music',glow:'#9272b6',tag:'Music',rank:3}];let projects=JSON.parse(localStorage.getItem('portfolioProjects')||'null')||base;let reviews=JSON.parse(localStorage.getItem('portfolioReviews')||'[]');const persist=()=>{localStorage.setItem('portfolioProjects',JSON.stringify(projects));localStorage.setItem('portfolioReviews',JSON.stringify(reviews))};const t=k=>copy[lang][k]||k;function applyLanguage(){document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));applyHomeText();render()};const pageContent=document.querySelector('main');
+const deviceLanguage=(navigator.languages?.[0]||navigator.language||'fr').toLowerCase().split('-')[0];const lang=deviceLanguage==='en'?'en':'fr';let filter='all';const base=[{id:1,title:'Azureus',desc:'Bande-annonce — création sonore et composition musicale.',en:'Trailer — sound design and original music.',cat:'film',glow:'#4f91c4',tag:'Trailer',rank:1},{id:2,title:'Sound Explorations',desc:'Textures, bruitages et expérimentations sonores.',en:'Textures, foley and experimental soundscapes.',cat:'sound',glow:'#7397cb',tag:'Sound design',rank:2},{id:3,title:'Original Compositions',desc:'Sélection de compositions originales.',en:'A selection of original music compositions.',cat:'music',glow:'#9272b6',tag:'Music',rank:3}];let projects=JSON.parse(localStorage.getItem('portfolioProjects')||'null')||base;let reviews=JSON.parse(localStorage.getItem('portfolioReviews')||'[]');const persist=()=>{localStorage.setItem('portfolioReviews',JSON.stringify(reviews))};const t=k=>copy[lang][k]||k;function applyLanguage(){document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));applyHomeText();render()};const pageContent=document.querySelector('main');
 const views=Array.from(pageContent.querySelectorAll('.view'));
 const nav=document.getElementById('nav');
 const navLinks=Array.from(nav.querySelectorAll('.navlink'));
@@ -469,7 +425,8 @@ function showView(id){
 }
 function syncView(){
   const id=location.hash.slice(1);
-  showView(['home','projects','astren','reviews','contact','admin'].includes(id)?id:'home');
+  if(id==='admin')history.replaceState(null,'','#home');
+  showView(['home','projects','astren','reviews','contact'].includes(id)?id:'home');
 }
 function go(id){
   if(location.hash==='#'+id)showView(id);
@@ -535,8 +492,6 @@ function likeButton(project){
     safe(t(liked?'unlikeProject':'likeProject')+' · '+project.title)+'"><span aria-hidden="true">'+(liked?'♥':'♡')+'</span><span class="like-count">'+Number(liked)+'</span></button>';
 }
 function updateEngagement(){
-  document.getElementById('countVisits').textContent=Number(localStorage.getItem(visitKey))||0;
-  document.getElementById('countLikes').textContent=projects.filter(project=>projectLiked(project.id)).length;
   for(const button of document.querySelectorAll('[data-like-project]')){
     const project=projects.find(item=>String(item.id)===button.dataset.likeProject);
     if(!project)continue;
@@ -612,144 +567,9 @@ pageContent.addEventListener('click',event=>{
   if(event.target.closest('button,a,audio,video'))return;
   const card=event.target.closest('[data-open-project]');
   if(card)projectInfo(Number(card.dataset.openProject));
-});function render(){renderCategoryFilters();document.getElementById('featuredGrid').innerHTML=projects.slice(0,3).map(card).join('');document.getElementById('projectGrid').innerHTML=projects.filter(x=>filter==='all'||projectCategoryId(x)===filter).map(card).join('');document.getElementById('countProjects').textContent=projects.length;updateEngagement();hydrateProjectMedia();renderProjectOrder();document.getElementById('pendingReviews').innerHTML=reviews.filter(x=>x.state==='pending').map(x=>`<div class="review"><strong>${safe(x.name)}</strong><span class="hint">${safe(x.company)} · ${safe(x.role)}</span><p>${safe(x.message)}</p><button class="smallbtn" onclick="moderate(${x.id},'published')">${t('approval')}</button> <button class="smallbtn" onclick="moderate(${x.id},'rejected')">${t('reject')}</button></div>`).join('')||`<p class="muted">${t('pendingNone')}</p>`;document.getElementById('reviewPublic').innerHTML=reviews.filter(x=>x.state==='published').map(x=>`<div class="review"><strong>${safe(x.name)}</strong><span class="hint">${safe(x.role)} · ${safe(x.company)}</span><p>${safe(x.message)}</p><span class="badge">${lang==='fr'?'Publié (démo)':'Published (demo)'}</span></div>`).join('')};function moderate(id,state){reviews.find(x=>x.id===id).state=state;persist();render()};function resetDemo(){if(confirm(lang==='fr'?'Effacer les modifications locales de la démo ?':'Clear local demo changes?')){projects=structuredClone(base);reviews=[];draftOrder=undefined;orderBubble.hidden=true;persist();render()}};
+});function render(){renderCategoryFilters();document.getElementById('featuredGrid').innerHTML=projects.slice(0,3).map(card).join('');document.getElementById('projectGrid').innerHTML=projects.filter(x=>filter==='all'||projectCategoryId(x)===filter).map(card).join('');hydrateProjectMedia();document.getElementById('reviewPublic').innerHTML=reviews.filter(x=>x.state==='published').map(x=>`<div class="review"><strong>${safe(x.name)}</strong><span class="hint">${safe(x.role)} · ${safe(x.company)}</span><p>${safe(x.message)}</p><span class="badge">${lang==='fr'?'Publié (démo)':'Published (demo)'}</span></div>`).join('')};
 document.getElementById('reviewForm').addEventListener('submit',e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));reviews.push({...o,id:Date.now(),state:'pending'});persist();e.target.reset();render();alert(t('reviewSent'))});
 
-const orderList=document.getElementById('adminProjects');
-const orderBubble=document.getElementById('orderBubble');
-const orderStatus=document.getElementById('orderStatus');
-let draftOrder;
-let projectDrag;
-function orderedProjects(ids){
-  if(!ids)return projects;
-  const byId=new Map(projects.map(project=>[String(project.id),project]));
-  const ordered=[];
-  for(const id of ids){
-    if(byId.has(id)){
-      ordered.push(byId.get(id));
-      byId.delete(id);
-    }
-  }
-  return ordered.concat([...byId.values()]);
-}
-function renderProjectOrder(){
-  orderList.innerHTML=orderedProjects(draftOrder).map((project,index)=>
-    '<div class="admin-project" data-order-project="'+Number(project.id)+'"><div><div class="rank">#'+(index+1)+' · '+safe(categoryName(project))+'</div><b>'+safe(project.title)+'</b></div>'+
-    '<div class="admin-project-actions"><button type="button" class="smallbtn" data-edit-project="'+Number(project.id)+'">'+(lang==='fr'?'Modifier':'Edit')+'</button>'+
-    '<button type="button" class="smallbtn drag-grip" aria-label="'+safe((lang==='fr'?'Déplacer ':'Reorder ')+project.title)+'"><span class="grip-dots" aria-hidden="true"></span></button></div></div>'
-  ).join('');
-}
-function updateOrderDraft(){
-  const rows=Array.from(orderList.children);
-  const ids=rows.map(row=>row.dataset.orderProject);
-  draftOrder=ids.some((id,index)=>id!==String(projects[index]?.id))?ids:undefined;
-  orderBubble.hidden=!draftOrder;
-  orderStatus.textContent=draftOrder?(lang==='fr'?'Nouvel ordre à enregistrer':'Save the new order'):'';
-  rows.forEach((row,index)=>{
-    const rank=row.querySelector('.rank');
-    rank.textContent=rank.textContent.replace(/^#\d+/,'#'+(index+1));
-  });
-}
-orderList.addEventListener('pointerdown',event=>{
-  const grip=event.target.closest('.drag-grip');
-  if(!grip||!event.isPrimary||event.button!==0)return;
-  const row=grip.closest('[data-order-project]');
-  projectDrag={id:event.pointerId,row};
-  orderList.setPointerCapture(event.pointerId);
-  row.classList.add('is-dragging');
-});
-orderList.addEventListener('pointermove',event=>{
-  if(projectDrag?.id!==event.pointerId)return;
-  const {row}=projectDrag;
-  const listRect=orderList.getBoundingClientRect();
-  if(event.clientX<listRect.left-30||event.clientX>listRect.right+30)return;
-  if(event.clientY<90)window.scrollBy(0,-12);
-  else if(event.clientY>innerHeight-65)window.scrollBy(0,12);
-  const candidates=Array.from(orderList.children).filter(item=>item!==row);
-  const next=candidates.find(item=>{
-    const rect=item.getBoundingClientRect();
-    return event.clientY<rect.top+rect.height/2;
-  });
-  if(row.nextElementSibling!==(next||null)){
-    orderList.insertBefore(row,next||null);
-    updateOrderDraft();
-  }
-});
-function finishProjectDrag(event){
-  if(projectDrag?.id!==event.pointerId)return;
-  projectDrag.row.classList.remove('is-dragging');
-  projectDrag=undefined;
-}
-for(const type of ['pointerup','pointercancel','lostpointercapture'])orderList.addEventListener(type,finishProjectDrag);
-orderList.addEventListener('keydown',event=>{
-  const grip=event.target.closest('.drag-grip');
-  if(!grip||!['ArrowUp','ArrowDown'].includes(event.key))return;
-  event.preventDefault();
-  const row=grip.closest('[data-order-project]');
-  const sibling=event.key==='ArrowUp'?row.previousElementSibling:row.nextElementSibling;
-  if(!sibling)return;
-  orderList.insertBefore(row,event.key==='ArrowUp'?sibling:sibling.nextElementSibling);
-  updateOrderDraft();
-  grip.focus();
-});
-document.getElementById('saveOrder').addEventListener('click',()=>{
-  if(!draftOrder)return;
-  const previous=projects;
-  projects=orderedProjects(draftOrder).map((project,index)=>({...project,rank:index+1}));
-  try{persist();}
-  catch{
-    projects=previous;
-    orderStatus.textContent=lang==='fr'?'Impossible d’enregistrer cet ordre.':'Could not save this order.';
-    return;
-  }
-  draftOrder=undefined;
-  orderBubble.hidden=true;
-  render();
-});
-const projectForm=document.getElementById('projectForm');
-const platformButtons=document.getElementById('platformButtons');
-const platformInputs=document.getElementById('platformInputs');
-platformButtons.innerHTML=platforms.map(item=>'<button type="button" class="platform-link" data-platform="'+item.id+'" aria-label="'+item.name+'" title="'+item.name+'" aria-controls="platform-'+item.id+'" aria-pressed="false">'+platformIcon(item)+'</button>').join('');
-platformInputs.innerHTML=platforms.map(item=>'<label class="field" id="platform-'+item.id+'" hidden><span>'+item.name+'</span><input inputmode="url" name="platform_'+item.id+'" maxlength="1000" placeholder="https://…"></label>').join('');
-function openPlatform(id){
-  for(const item of platforms){
-    const selected=item.id===id;
-    const label=document.getElementById('platform-'+item.id);
-    label.hidden=!selected;
-    platformButtons.querySelector('[data-platform="'+item.id+'"]').setAttribute('aria-pressed',selected);
-    if(selected)label.querySelector('input').focus();
-  }
-}
-function fillPlatformLinks(project){
-  const urls=projectLinks((project?.links||[]).join('\n'));
-  for(const item of platforms){
-    const input=projectForm.elements['platform_'+item.id];
-    input.value=urls.find(url=>platformFor(url)?.id===item.id)?.href||'';
-    platformButtons.querySelector('[data-platform="'+item.id+'"]').classList.toggle('has-link',Boolean(input.value));
-  }
-  openPlatform();
-}
-function readPlatformLinks(project){
-  const links=projectLinks((project?.links||[]).join('\n')).filter(url=>!platformFor(url)).map(url=>url.href);
-  for(const item of platforms){
-    const value=projectForm.elements['platform_'+item.id].value.trim();
-    if(!value)continue;
-    try{
-      const [url]=projectLinks(value);
-      if(!url||platformFor(url)?.id!==item.id)throw Error('Wrong platform');
-      links.push(url.href);
-    }catch(error){openPlatform(item.id);throw error;}
-  }
-  return links;
-}
-platformButtons.addEventListener('click',event=>{
-  const button=event.target.closest('button[data-platform]');
-  if(button)openPlatform(button.dataset.platform);
-});
-platformInputs.addEventListener('input',event=>{
-  const id=event.target.name.replace(/^platform_/,'');
-  platformButtons.querySelector('[data-platform="'+id+'"]')?.classList.toggle('has-link',Boolean(event.target.value.trim()));
-});
 const defaultProjectTags=[
   {id:'sound',fr:'Sound design',en:'Sound design'},
   {id:'music',fr:'Music',en:'Music'},
@@ -774,9 +594,6 @@ function loadProjectTags(){
   return defaultProjectTags;
 }
 let projectTags=loadProjectTags();
-const tagsDialog=document.getElementById('tagsDialog');
-const tagList=document.getElementById('tagList');
-const tagsStatus=document.getElementById('tagsStatus');
 const tagName=tag=>tag[lang]||tag.fr;
 function projectCategoryId(project){
   const legacyTrailer=String(project.tag).toLowerCase()==='trailer';
@@ -789,12 +606,6 @@ function categoryName(project){
 }
 function cardTags(project){
   return projectCategoryId(project)?'<span class="pill">'+safe(categoryName(project))+'</span>':'';
-}
-function renderCategorySelect(selected){
-  const select=projectForm.elements.category;
-  select.innerHTML='<option value="">'+(lang==='fr'?'Sans catégorie':'Uncategorized')+'</option>'+
-    projectTags.map(tag=>'<option value="'+safe(tag.id)+'">'+safe(tagName(tag))+'</option>').join('');
-  select.value=projectTags.some(tag=>tag.id===selected)?selected:'';
 }
 const categoryFilters=document.getElementById('filters');
 function renderCategoryFilters(){
@@ -810,134 +621,6 @@ categoryFilters.addEventListener('click',event=>{
   const button=event.target.closest('[data-category-filter]');
   if(button){filter=button.dataset.categoryFilter;render();}
 });
-function renderTagList(){
-  tagList.innerHTML=projectTags.map(tag=>'<form class="tag-edit-row" data-edit-tag="'+safe(tag.id)+'"><input name="name" aria-label="'+safe(t('projectTags'))+'" maxlength="32" required value="'+safe(tagName(tag))+'"><button class="smallbtn" type="submit">'+safe(t('saveOrder'))+'</button><button class="smallbtn tag-delete" type="button" data-delete-tag>'+ (lang==='fr'?'Supprimer':'Delete')+'</button></form>').join('');
-}
-function saveTagCatalog(next,message){
-  try{localStorage.setItem('portfolioCategoryCatalog',JSON.stringify(next));}
-  catch{tagsStatus.textContent=lang==='fr'?'Impossible de sauvegarder les catégories sur cet appareil.':'Could not save categories on this device.';return false;}
-  projectTags=next;
-  renderTagList();
-  render();
-  tagsStatus.textContent=message;
-  return true;
-}
-function saveTagName(value,id){
-  const name=value.trim();
-  if(!name||name.length>32){
-    tagsStatus.textContent=lang==='fr'?'Saisis un nom de 1 à 32 caractères.':'Enter a name between 1 and 32 characters.';
-    return false;
-  }
-  if(projectTags.some(tag=>tag.id!==id&&[tag.fr,tag.en].some(label=>label.localeCompare(name,lang,{sensitivity:'base'})===0))){
-    tagsStatus.textContent=lang==='fr'?'Cette catégorie existe déjà.':'This category already exists.';
-    return false;
-  }
-  const tag={id:id||('custom-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)),fr:name,en:name};
-  const next=id?projectTags.map(item=>item.id===id?tag:item):[...projectTags,tag];
-  return saveTagCatalog(next,lang==='fr'?'Catégorie enregistrée.':'Category saved.');
-}
-document.getElementById('manageTags').addEventListener('click',()=>{
-  tagsStatus.textContent='';
-  renderTagList();
-  tagsDialog.showModal();
-});
-document.getElementById('newTagForm').addEventListener('submit',event=>{
-  event.preventDefault();
-  if(saveTagName(event.target.elements.name.value))event.target.reset();
-});
-tagList.addEventListener('submit',event=>{
-  event.preventDefault();
-  saveTagName(event.target.elements.name.value,event.target.dataset.editTag);
-});
-tagList.addEventListener('click',event=>{
-  const button=event.target.closest('[data-delete-tag]');
-  if(!button)return;
-  const id=button.closest('[data-edit-tag]').dataset.editTag;
-  const tag=projectTags.find(item=>item.id===id);
-  if(!tag)return;
-  const message=lang==='fr'?'Supprimer la catégorie « '+tagName(tag)+' » ? Les projets concernés passeront dans « Sans catégorie ».':'Delete the “'+tagName(tag)+'” category? Its projects will become uncategorized.';
-  if(confirm(message))saveTagCatalog(projectTags.filter(item=>item.id!==id),lang==='fr'?'Catégorie supprimée.':'Category deleted.');
-});
-const mediaStatus=document.getElementById('projectMediaStatus');
-const projectSubmit=projectForm.querySelector('button[type="submit"]');
-let editingProject;
-let postType;
-const clipPicker=document.getElementById('clipPicker');
-let localPickerUrl;
-let pickerVersion=0;
-function clearClipPicker(){
-  pickerVersion++;
-  clipPicker.replaceChildren();
-  clipPicker.hidden=true;
-  if(localPickerUrl)URL.revokeObjectURL(localPickerUrl);
-  localPickerUrl=undefined;
-}
-async function showClipPicker(file){
-  clearClipPicker();
-  if(!postType)return;
-  const version=pickerVersion;
-  const video=postType==='video';
-  if(file?.size)localPickerUrl=URL.createObjectURL(file);
-  const existing=editingProject&&(video?editingProject.hasVideo:editingProject.hasAudio);
-  const url=localPickerUrl||(existing?await projectMediaUrl(editingProject.id+':'+postType):'');
-  if(!url||version!==pickerVersion)return;
-  const player=document.createElement(video?'video':'audio');
-  player.controls=true;
-  player.preload='metadata';
-  player.playsInline=true;
-  player.src=url;
-  const controls=document.createElement('div');
-  controls.className='row';
-  for(const [field,fr,en] of [['clipStart','Marquer le début','Set start'],['clipEnd','Marquer la fin','Set end']]){
-    const button=document.createElement('button');
-    button.type='button';
-    button.className='smallbtn';
-    button.textContent=lang==='fr'?fr:en;
-    button.addEventListener('click',()=>{
-      projectForm.elements[field].value=(Math.round(player.currentTime*10)/10).toString();
-    });
-    controls.append(button);
-  }
-  clipPicker.append(player,controls);
-  clipPicker.hidden=false;
-}
-projectForm.elements.media.addEventListener('change',()=>showClipPicker(projectForm.elements.media.files[0]));
-document.getElementById('postDialog').addEventListener('close',clearClipPicker);
-
-const postDialog=document.getElementById('postDialog');
-const typeButtons=Array.from(postDialog.querySelectorAll('[data-post-type]'));
-function selectPostType(type){
-  postType=type;
-  postDialog.classList.toggle('has-post-type',Boolean(type));
-  projectForm.hidden=!type;
-  for(const button of typeButtons){
-    const selected=button.dataset.postType===type;
-    button.classList.toggle('selected',selected);
-    button.setAttribute('aria-pressed',selected);
-  }
-  projectForm.elements.media.value='';
-  showClipPicker();
-  document.getElementById('postMediaLabel').textContent=type==='audio'?t('postAudio'):t('projectVideo');
-}
-document.getElementById('addPost').addEventListener('click',()=>{
-  editingProject=undefined;
-  projectForm.reset();
-  fillPlatformLinks();
-  renderCategorySelect('sound');
-  mediaStatus.textContent='';
-  projectSubmit.textContent=t('createDemo');
-  document.getElementById('postDialogTitle').textContent=t('newPostTitle');
-  selectPostType(undefined);
-  postDialog.showModal();
-});
-document.getElementById('closePost').addEventListener('click',()=>{if(!projectSubmit.disabled)postDialog.close();});
-postDialog.addEventListener('cancel',event=>{if(projectSubmit.disabled)event.preventDefault();});
-for(const button of typeButtons)button.addEventListener('click',()=>{
-  if(projectSubmit.disabled)return;
-  selectPostType(button.dataset.postType);
-  if(!editingProject)renderCategorySelect(postType==='video'?'film':'sound');
-  projectForm.elements.title.focus();
-});
 let mediaDatabase;
 const mediaUrls=new Map();
 function openProjectMedia(){
@@ -948,21 +631,6 @@ function openProjectMedia(){
     request.onerror=()=>reject(request.error);
   }).catch(error=>{ mediaDatabase=undefined; throw error; });
   return mediaDatabase;
-}
-async function storeProjectMedia(id,files){
-  const db=await openProjectMedia();
-  await new Promise((resolve,reject)=>{
-    const transaction=db.transaction('files','readwrite');
-    transaction.oncomplete=resolve;
-    transaction.onabort=()=>reject(transaction.error);
-    for(const [kind,file] of files)transaction.objectStore('files').put(file,id+':'+kind);
-  });
-  for(const [kind] of files){
-    const key=id+':'+kind;
-    const previous=mediaUrls.get(key);
-    mediaUrls.delete(key);
-    previous?.then(URL.revokeObjectURL,()=>{});
-  }
 }
 function projectMediaUrl(key){
   if(!mediaUrls.has(key)){
@@ -1013,80 +681,6 @@ function hydrateProjectMedia(root=document){
     }
   }
 }
-document.getElementById('adminProjects').addEventListener('click',event=>{
-  const button=event.target.closest('[data-edit-project]');
-  if(!button||projectSubmit.disabled)return;
-  editingProject=projects.find(p=>String(p.id)===button.dataset.editProject);
-  if(!editingProject)return;
-  projectForm.reset();
-  selectPostType(editingProject.hasVideo||editingProject.cat==='film'?'video':'audio');
-  document.getElementById('postDialogTitle').textContent=lang==='fr'?'Modifier le projet':'Edit project';
-  postDialog.showModal();
-  projectForm.elements.title.value=editingProject.title;
-  projectForm.elements.description.value=editingProject.desc;
-  projectForm.elements.projectRole.value=editingProject.projectRole||'';
-  projectForm.elements.details.value=editingProject.details||'';
-  fillPlatformLinks(editingProject);
-  projectForm.elements.clipStart.value=editingProject.clipStart??'';
-  projectForm.elements.clipEnd.value=editingProject.clipEnd??'';
-  renderCategorySelect(projectCategoryId(editingProject));
-  projectSubmit.textContent=lang==='fr'?'Enregistrer les modifications':'Save changes';
-  mediaStatus.textContent=lang==='fr'?'Les médias déjà ajoutés sont conservés si aucun fichier ne les remplace.':'Existing media is kept unless you choose a replacement.';
-  projectForm.elements.title.focus();
-});
-projectForm.addEventListener('submit',async event=>{
-  event.preventDefault();
-  const data=new FormData(projectForm);
-  if(!postType)return;
-  const files=[['cover',data.get('cover')],[postType,data.get('media')]].filter(([,file])=>file?.size);
-  const coverTypes=['image/jpeg','image/png','image/webp','image/avif'];
-  if(files.some(([kind,file])=>kind==='cover'&&(file.size>12*1024*1024||!coverTypes.includes(file.type)))){
-    mediaStatus.textContent=lang==='fr'?'Image de 12 Mo maximum.':'Cover image up to 12 MB.';
-    return;
-  }
-  const clipStart=Number(data.get('clipStart'))||0;
-  const clipEnd=data.get('clipEnd')===''?null:Number(data.get('clipEnd'));
-  if(clipEnd!==null&&clipEnd<=clipStart){
-    mediaStatus.textContent=lang==='fr'?'La fin de l’extrait doit être après le début.':'The preview end must be after its start.';
-    return;
-  }
-  let links;
-  try{links=readPlatformLinks(editingProject);}
-  catch{
-    mediaStatus.textContent=lang==='fr'?'Vérifie que chaque lien HTTPS correspond bien à sa plateforme.':'Check that each HTTPS link matches its platform.';
-    return;
-  }
-  const old=editingProject;
-  const id=old?.id??Date.now();
-  const project={...old,id,title:data.get('title'),desc:data.get('description'),en:data.get('description'),
-    categoryId:data.get('category'),tagIds:undefined,clipStart,clipEnd,links,projectRole:data.get('projectRole').trim(),details:data.get('details').trim(),
-    cat:data.get('category'),glow:old?.glow??'#6367af',tag:data.get('category'),rank:old?.rank??projects.length+1};
-  const previous=projects;
-  projectSubmit.disabled=true;
-  try{
-    if(files.length)await storeProjectMedia(id,files);
-    for(const [kind] of files){
-      if(kind==='cover')project.hasCover=true;
-      else{
-        project.hasAudio=kind==='audio';
-        project.hasVideo=kind==='video';
-      }
-    }
-    projects=old?projects.map(p=>p===old?project:p):[...projects,project];
-    persist();
-    editingProject=undefined;
-    projectForm.reset();
-    projectSubmit.textContent=t('createDemo');
-    mediaStatus.textContent=lang==='fr'?'Projet enregistré sur cet appareil.':'Project saved on this device.';
-    postDialog.close();
-    render();
-  }catch{
-    projects=previous;
-    mediaStatus.textContent=lang==='fr'?'Enregistrement impossible. Vérifie que le navigateur autorise le stockage local.':'Could not save. Check that the browser allows local storage.';
-  }finally{projectSubmit.disabled=false;}
-});
-
-
 const cardMotion = window.matchMedia('(prefers-reduced-motion: no-preference)');
 let tiltedCard;
 let tiltBounds;
@@ -1175,58 +769,6 @@ function applyHomeText(){
     if(target)target.textContent=custom[key]||defaultHomeText(lang,key);
   }
 }
-const homeEditor=document.getElementById('homeEditor');
-const homeEditorForm=document.getElementById('homeEditorForm');
-const homeEditorFields=document.getElementById('homeEditorFields');
-const homeEditorLanguage=document.getElementById('homeEditorLanguage');
-const homeEditorStatus=document.getElementById('homeEditorStatus');
-let activeHomeLanguage;
-let homeTextDraft;
-function captureHomeDraft(){
-  homeTextDraft[activeHomeLanguage]=Object.fromEntries(homeFields.flatMap(([key])=>{
-    const value=homeEditorForm.elements[key].value.trim();
-    return value&&value!==defaultHomeText(activeHomeLanguage,key)?[[key,value]]:[];
-  }));
-}
-function paintHomeEditor(){
-  const draft=homeTextDraft[activeHomeLanguage];
-  homeEditorFields.innerHTML=homeTextGroups.map(group=>'<fieldset class="home-text-group"><legend>'+safe(group[lang])+'</legend>'+
-    group.fields.map(([key,fr,en,max])=>{
-      const value=draft[key]||defaultHomeText(activeHomeLanguage,key);
-      const attrs=' name="'+key+'" maxlength="'+max+'"';
-      const input=max>120?'<textarea'+attrs+'>'+safe(value)+'</textarea>':'<input'+attrs+' value="'+safe(value)+'">';
-      return '<label class="field"><span>'+safe(lang==='fr'?fr:en)+'</span>'+input+'</label>';
-    }).join('')+'</fieldset>'
-  ).join('');
-}
-document.getElementById('editHome').addEventListener('click',()=>{
-  homeTextDraft=readHomeText();
-  activeHomeLanguage=lang;
-  homeEditorLanguage.value=lang;
-  homeEditorStatus.textContent='';
-  paintHomeEditor();
-  homeEditor.showModal();
-});
-homeEditorLanguage.addEventListener('change',()=>{
-  captureHomeDraft();
-  activeHomeLanguage=homeEditorLanguage.value;
-  paintHomeEditor();
-});
-document.getElementById('homeRestore').addEventListener('click',()=>{
-  homeTextDraft[activeHomeLanguage]={};
-  paintHomeEditor();
-});
-homeEditorForm.addEventListener('submit',event=>{
-  event.preventDefault();
-  captureHomeDraft();
-  try{localStorage.setItem(homeTextKey,JSON.stringify(homeTextDraft));}
-  catch{
-    homeEditorStatus.textContent=lang==='fr'?'Impossible de sauvegarder les textes dans ce navigateur.':'Could not save text in this browser.';
-    return;
-  }
-  applyHomeText();
-  homeEditor.close();
-});
 window.addEventListener('hashchange',syncView);syncView();countVisit();applyLanguage();
 </script>
 <script>
@@ -1234,20 +776,11 @@ window.addEventListener('hashchange',syncView);syncView();countVisit();applyLang
   const AudioEngine=window.AudioContext||window.webkitAudioContext;
   const intro=document.getElementById('siteIntro');
   const toggle=document.getElementById('siteSoundToggle');
-  const dialog=document.getElementById('siteAudioDialog');
-  const form=document.getElementById('siteAudioForm');
-  const status=document.getElementById('siteAudioStatus');
-  const previewButton=document.getElementById('previewSiteAudio');
   const storageKey='portfolioSoundSettings';
   const fr=lang==='fr';
-  const labels={
-    intro:['Intro','Intro'],transition:['Transition','Transition'],
-    home:['Accueil','Home'],projects:['Projets','Projects'],astren:['Astrën','Astrën'],
-    reviews:['Avis','Reviews'],contact:['Contact','Contact'],admin:['Administration','Admin'],
-  };
   const notes={home:[55,82.5,110],projects:[65,97.5,130],astren:[73.5,110,146.5],
-    reviews:[49,73.5,123.5],contact:[58.5,87.5,117],admin:[43.5,65.5,98]};
-  const defaultVolume={intro:42,transition:23,home:20,projects:18,astren:25,reviews:17,contact:17,admin:13};
+    reviews:[49,73.5,123.5],contact:[58.5,87.5,117]};
+  const defaultVolume={intro:42,transition:23,home:20,projects:18,astren:25,reviews:17,contact:17};
   const bounds=(value,min,max)=>Math.max(min,Math.min(max,value));
   function readConfig(){
     try{
@@ -1256,7 +789,7 @@ window.addEventListener('hashchange',syncView);syncView();countVisit();applyLang
       return {fade:Number.isFinite(fade)?bounds(fade,0,10000):850,slots:data.slots||{}};
     }catch{return {fade:850,slots:{}};}
   }
-  let config=readConfig();
+  const config=readConfig();
   let context;
   const muteKey='portfolioSiteMuted';
   let enabled=true;
@@ -1268,14 +801,10 @@ window.addEventListener('hashchange',syncView);syncView();countVisit();applyLang
   let introTrack;
   let ambient;
   let transition;
-  let preview;
   let currentPage=document.querySelector('main .view.active')?.id||'home';
   let ambientRevision=0;
   let transitionRevision=0;
-  let previewRevision=0;
-  let restoreDefault=false;
   const buffers=new Map();
-  const locale=fr?0:1;
   const slotVolume=slot=>bounds(Number(config.slots[slot]?.volume??defaultVolume[slot]),0,100)/100;
   const fadeSeconds=()=>config.fade/1000;
 
@@ -1466,131 +995,6 @@ window.addEventListener('hashchange',syncView);syncView();countVisit();applyLang
   paintToggle();
   if(!intro.open)startSound();
 
-  const text=(id,frText,enText)=>{document.getElementById(id).textContent=fr?frText:enText;};
-  text('siteAudioSubtitle','Son de l’intro, transitions et ambiances.','Intro sound, transitions and ambience.');
-  text('timingIntroLabel','Intro animée','Animated intro');
-  text('timingIntroValue','2,35 s + sortie de 0,56 à 0,68 s','2.35 s + 0.56–0.68 s exit');
-  text('timingTransitionLabel','Transition d’onglet','Page transition');
-  text('timingTransitionValue','0,22 s','0.22 s');
-  text('timingFadeLabel','Fondu des ambiances','Ambience crossfade');
-  text('audioSlotLabel','Élément sonore','Sound');
-  text('audioFileLabel','Remplacer le son','Replace sound');
-  text('audioVolumeLabel','Volume','Volume');
-  text('audioFadeLabel','Durée du fondu entre les ambiances','Ambience crossfade duration');
-  text('saveSiteFade','Enregistrer le fondu','Save crossfade');
-  text('restoreSiteAudio','Son intégré','Built-in sound');
-  for(const [id,names] of Object.entries(labels)){
-    const label=names[locale];
-    form.elements.slot.add(new Option(notes[id]?(fr?'Ambiance · ':'Ambience · ')+label:label,id));
-  }
-  const fadeForm=document.getElementById('siteFadeForm');
-  const fadeOutput=document.getElementById('siteFadeOutput');
-  const fadeStatus=document.getElementById('siteFadeStatus');
-  const formatSeconds=value=>new Intl.NumberFormat(lang,{maximumFractionDigits:2}).format(value)+' s';
-  function paintTiming(){
-    document.getElementById('timingFadeValue').textContent=formatSeconds(fadeSeconds());
-  }
-  function paintFadeControl(){
-    const description=formatSeconds(Number(fadeForm.elements.duration.value));
-    fadeOutput.textContent=description;
-    fadeForm.elements.duration.setAttribute('aria-valuetext',description);
-  }
-  fadeForm.addEventListener('input',()=>{
-    fadeStatus.textContent='';
-    paintFadeControl();
-  });
-  fadeForm.addEventListener('submit',event=>{
-    event.preventDefault();
-    const fade=Math.round(bounds(Number(fadeForm.elements.duration.value),0,10)*1000);
-    const next={...config,fade};
-    try{
-      localStorage.setItem(storageKey,JSON.stringify(next));
-      config=next;
-      paintTiming();
-      fadeStatus.textContent=fr?'Fondu enregistré.':'Crossfade saved.';
-    }catch{
-      fadeStatus.textContent=fr?'Impossible d’enregistrer le fondu.':'Could not save the crossfade.';
-    }
-  });
-  function stopPreview(){
-    previewRevision++;
-    if(preview)fadeOut(preview,.12);
-    preview=undefined;
-    previewButton.textContent=fr?'Écouter':'Listen';
-  }
-  function paintSlot(){
-    stopPreview();
-    const slot=form.elements.slot.value;
-    restoreDefault=false;
-    form.elements.volume.value=Math.round(slotVolume(slot)*100);
-    form.elements.file.value='';
-    status.textContent=config.slots[slot]?.custom?(fr?'Fichier personnalisé enregistré.':'Custom file saved.'):(fr?'Son intégré.':'Built-in sound.');
-  }
-  document.getElementById('openSiteAudio').addEventListener('click',()=>{
-    fadeForm.elements.duration.value=fadeSeconds();
-    fadeStatus.textContent='';
-    paintFadeControl();
-    paintTiming();
-    paintSlot();
-    dialog.showModal();
-  });
-  form.elements.slot.addEventListener('change',paintSlot);
-  form.elements.file.addEventListener('change',()=>{restoreDefault=false;stopPreview();});
-  document.getElementById('restoreSiteAudio').addEventListener('click',()=>{
-    stopPreview();
-    restoreDefault=true;
-    form.elements.file.value='';
-    status.textContent=fr?'Son intégré sélectionné. Enregistre pour l’appliquer.':'Built-in sound selected. Save to apply it.';
-  });
-  dialog.addEventListener('close',stopPreview);
-  previewButton.addEventListener('click',async ()=>{
-    if(preview){stopPreview();return;}
-    const revision=++previewRevision;
-    const slot=form.elements.slot.value;
-    const file=form.elements.file.files[0];
-    try{
-      const audio=await getContext();
-      const buffer=file?await audio.decodeAudioData(await file.arrayBuffer()):await soundBuffer(audio,slot,restoreDefault);
-      if(revision!==previewRevision||!dialog.open)return;
-      const duration=notes[slot]?8:slot==='intro'?2.35:.22;
-      const track=notes[slot]?voice(audio,buffer,Number(form.elements.volume.value)/100,true,.45):
-        playCue(audio,buffer,Number(form.elements.volume.value)/100,duration);
-      preview=track;
-      if(notes[slot])setTimeout(()=>{if(preview===track)stopPreview();},8000);
-      track.source.addEventListener('ended',()=>{if(preview===track){preview=undefined;previewButton.textContent=fr?'Écouter':'Listen';}},{once:true});
-      previewButton.textContent=fr?'Arrêter':'Stop';
-    }catch{status.textContent=fr?'Ce fichier audio ne peut pas être lu par ce navigateur.':'This browser cannot play this audio file.';}
-  });
-  form.addEventListener('submit',async event=>{
-    event.preventDefault();
-    stopPreview();
-    const slot=form.elements.slot.value;
-    const file=form.elements.file.files[0];
-    const submit=form.querySelector('button[type="submit"]');
-    const custom=Boolean(file||(!restoreDefault&&config.slots[slot]?.custom));
-    const nextSlots={...config.slots,
-      [slot]:{custom,volume:Number(form.elements.volume.value)}};
-    submit.disabled=true;
-    try{
-      if(file){
-        const audio=await getContext();
-        const buffer=await audio.decodeAudioData(await file.arrayBuffer());
-        await storeProjectMedia('site-audio',[[slot,file]]);
-        buffers.set(slot+':custom',Promise.resolve(buffer));
-      }
-      const next={...config,slots:nextSlots};
-      localStorage.setItem(storageKey,JSON.stringify(next));
-      config=next;
-      paintTiming();
-      paintSlot();
-      status.textContent=fr?'Réglages enregistrés.':'Settings saved.';
-      if(slot===currentPage&&enabled)switchAmbience(currentPage);
-    }catch{
-      status.textContent=fr?'Enregistrement impossible. Vérifie le format audio ou l’espace de stockage du navigateur.':'Could not save. Check the audio format or the browser’s available storage.';
-    }finally{submit.disabled=false;}
-  });
-  paintTiming();
-  stopPreview();
 })();
 </script>
 
