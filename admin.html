@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <title>Administration · Clément GUILLON</title>
   <link rel="stylesheet" href="./portfolio-admin.css?v=suppression-4">
-  <script type="module" src="./portfolio-admin.mjs?v=astren-1"></script>
+  <script type="module" src="./portfolio-admin.mjs?v=plateformes-2"></script>
 </head>
 <body>
   <header class="top">
@@ -69,7 +69,10 @@
             <label>Résumé français <textarea name="desc" maxlength="500"></textarea></label>
             <label>Résumé anglais <textarea name="en" maxlength="500"></textarea></label>
             <label>Descriptif détaillé <textarea name="details" maxlength="5000"></textarea></label>
-            <label>Liens des plateformes <textarea name="links" maxlength="4000" placeholder="Un lien HTTPS par ligne"></textarea></label>
+            <section aria-label="Liens des plateformes">
+              <h3>Liens des plateformes</h3>
+              <div id="projectPlatforms"></div>
+            </section>
             <div class="media">
               <h3>Médias et extrait</h3>
               <div id="mediaPreview" class="media-preview" hidden></div>
@@ -110,7 +113,7 @@
           <label>Présentation anglaise <textarea id="astrenEn" maxlength="1600" rows="4"></textarea></label>
         </div>
         <h3>Plateformes d’écoute</h3>
-        <div id="astrenLinks" class="fields"></div>
+        <div id="astrenLinks"></div>
         <h3>Discographie</h3>
         <p class="hint">Choisis les projets à afficher comme single, EP ou album. Leurs pochettes, extraits et liens se gèrent dans l’onglet Projets.</p>
         <div id="astrenReleases" class="fields"></div>
