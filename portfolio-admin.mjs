@@ -622,7 +622,7 @@ async function commitEdit(kind, value) {
     edit_kind: kind, next_value: value, expected_value: expectedEdit(kind, value),
   }));
   revision = Number(record.revision);
-  published = revision;$
+  published = revision;
   if (record.project_count !== null) {
     publishedProjectCount = record.project_count;
   }
