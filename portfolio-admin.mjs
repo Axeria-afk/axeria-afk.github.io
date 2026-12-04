@@ -1,4 +1,5 @@
-import { checkedLinks, connectPortfolio, mediaBucket, requireResult } from './portfolio-cloud.mjs';
+import { checkedLinks, connectPortfolio, mediaBucket, requireResult, normalizeSound } from './portfolio-cloud.mjs';
+import { synthSound, soundSlots, soundVolumes } from './portfolio-sound.mjs';
 
 const get = id => document.getElementById(id);
 const workspace = get('workspace');
@@ -27,9 +28,15 @@ let client;
 let draft;
 let revision;
 let published;
+let publishedProjectCount = 0;
 let selected;
 let busy = false;
 let isAdmin = false;
+let dirty = false;
+let mediaPreviewVersion = 0;
+let soundPreviewVersion = 0;
+let stopBuiltInSound;
+let dragging;
 
 const announce = message => { notifications.textContent = message; };
 
@@ -50,6 +57,101 @@ function button(text, handler, label) {
 function syncRevisions() {
   get('revisions').textContent = 'Brouillon ' + revision +
     (published === null ? ' · Publication en attente' : ' · Version en ligne ' + published);
+  get('draftCount').textContent = draft.projects.length;
+  get('publicCount').textContent = publishedProjectCount;
+  get('categoryCount').textContent = draft.categories.length;
+  get('draftState').hidden = !dirty;
+}
+
+function markDirty() {
+  dirty = true;
+  syncRevisions();
+}
+
+for (const tab of document.querySelectorAll('[data-panel]')) {
+  tab.addEventListener('click', () => {
+    for (const item of document.querySelectorAll('[data-panel]')) {
+      item.setAttribute('aria-pressed', String(item === tab));
+      get(item.dataset.panel).hidden = item !== tab;
+    }
+    if (tab.dataset.panel !== 'workSound') closeSoundPreview();
+    if (tab.dataset.panel !== 'workProjects') get('mediaPreview').querySelector('audio,video')?.pause();
+    if (tab.dataset.panel === 'workInbox') loadInbox();
+  });
+}
+
+window.addEventListener('beforeunload', event => {
+  if (!dirty) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
+
+let inboxOffset = 0;
+const pageSize = 20;
+function inboxEntry(row) {
+  const article = node('article');
+  article.className = 'inbox-entry';
+  const message = row.payload;
+  article.append(node('h3', row.kind === 'contact' ? message.subject : message.name));
+  const details = [row.kind === 'contact' ? message.name : [message.role, message.company].filter(Boolean).join(' · '),
+    new Date(row.created_at).toLocaleString('fr')].filter(Boolean);
+  const metadata = node('p', details.join(' · '));
+  metadata.className = 'hint';
+  article.append(metadata, node('p', message.message));
+  if (row.kind === 'contact' && message.email) {
+    const reply = node('a', 'Répondre à ' + message.email);
+    reply.href = 'mailto:' + encodeURIComponent(message.email);
+    article.append(reply);
+  }
+  const actions = node('div');
+  actions.className = 'inline-actions';
+  if (row.kind === 'review' && row.status !== 'published') {
+    actions.append(button('Publier l’avis', () => updateInbox(row.id, 'published')));
+  }
+  if (row.status !== 'archived') actions.append(button(row.status === 'published' ? 'Retirer du site et archiver' : 'Archiver', () => updateInbox(row.id, 'archived')));
+  else actions.append(button('Remettre en attente', () => updateInbox(row.id, 'pending')));
+  article.append(actions);
+  return article;
+}
+
+async function fetchInbox(append) {
+  const kind = get('inboxKind').value;
+  const status = get('inboxFilter').value;
+  const list = get('inboxItems');
+  const offset = append ? inboxOffset : 0;
+  let query = client.from('portfolio_inbox').select('id,kind,status,payload,created_at')
+    .eq('status', status).order('created_at', { ascending: false }).range(offset, offset + pageSize - 1);
+  if (kind !== 'all') query = query.eq('kind', kind);
+  const rows = requireResult(await query);
+  if (!append) list.replaceChildren();
+  for (const row of rows) list.append(inboxEntry(row));
+  if (!append && !rows.length) list.append(node('p', 'Aucun élément dans cette vue.'));
+  inboxOffset = offset + rows.length;
+  get('moreInbox').hidden = rows.length < pageSize;
+}
+
+function loadInbox(append = false) {
+  run('Chargement des messages…', async () => {
+    await fetchInbox(append);
+    announce('Messages et avis à jour.');
+  });
+}
+
+function updateInbox(id, nextStatus) {
+  run('Mise à jour…', async () => {
+    requireResult(await client.rpc('set_portfolio_inbox_status', { entry_id: id, next_status: nextStatus }));
+    await fetchInbox(false);
+    announce(nextStatus === 'published' ? 'Avis publié sur le site.' : 'État mis à jour.');
+  });
+}
+
+get('refreshInbox').addEventListener('click', () => loadInbox());
+get('moreInbox').addEventListener('click', () => loadInbox(true));
+get('inboxKind').addEventListener('change', () => loadInbox());
+get('inboxFilter').addEventListener('change', () => loadInbox());
+
+async function mediaUrl(path) {
+  return requireResult(await client.storage.from(mediaBucket).createSignedUrl(path, 3600)).signedUrl;
 }
 
 function showMedia(project) {
@@ -61,10 +163,64 @@ function showMedia(project) {
   get('removeCover').hidden = !project.media?.cover;
 }
 
+async function paintMediaPreview(project) {
+  const version = ++mediaPreviewVersion;
+  const area = get('mediaPreview');
+  const buttons = ['markClipStart', 'markClipEnd', 'playClip'].map(get);
+  area.replaceChildren();
+  area.hidden = true;
+  for (const element of buttons) element.hidden = true;
+  if (!project?.media) return;
+
+  const playback = project.media.video ? 'video' : project.media.audio ? 'audio' : null;
+  const images = project.media.cover ? ['cover'] : [];
+  const kinds = playback ? [...images, playback] : images;
+  const media = await Promise.all(kinds.map(kind => mediaUrl(project.media[kind]).catch(() => null)));
+  if (version !== mediaPreviewVersion || selected !== project) return;
+
+  for (const [index, kind] of kinds.entries()) {
+    if (!media[index]) continue;
+    const element = node(kind === 'cover' ? 'img' : kind);
+    if (kind === 'cover') {
+      element.alt = 'Pochette du projet';
+      element.decoding = 'async';
+    } else {
+      element.controls = true;
+      element.preload = 'metadata';
+      element.playsInline = true;
+      const coverAt = kinds.indexOf('cover');
+      if (kind === 'video' && coverAt !== -1 && media[coverAt]) element.poster = media[coverAt];
+      element.addEventListener('loadedmetadata', () => {
+        for (const button of buttons) button.hidden = false;
+      });
+      element.addEventListener('error', () => announce('Ce navigateur ne peut pas lire ce média. Essaie MP4 H.264/AAC pour une vidéo, ou MP3 pour un son.'));
+      element.addEventListener('timeupdate', () => {
+        if (element.previewEnd != null && element.currentTime >= element.previewEnd) {
+          element.pause();
+          element.previewEnd = undefined;
+        }
+      });
+    }
+    element.src = media[index];
+    area.append(element);
+  }
+  area.hidden = !area.children.length;
+}
+
 function syncProjectList() {
   const list = get('projects');
-  list.replaceChildren(...draft.projects.map((project, index) => {
+  const search = get('projectSearch').value.trim().toLocaleLowerCase('fr');
+  const visible = draft.projects.map((project, index) => ({ project, index })).filter(({ project }) => {
+    const category = draft.categories.find(item => item.id === project.categoryId)?.fr;
+    return [project.title, project.projectRole, category].some(value =>
+      String(value ?? '').toLocaleLowerCase('fr').includes(search));
+  });
+  get('projectListHint').textContent = search
+    ? 'Efface la recherche pour déplacer les projets.'
+    : 'Glisse les poignées ou utilise ↑ et ↓ au clavier.';
+  list.replaceChildren(...visible.map(({ project, index }) => {
     const row = node('li');
+    row.dataset.projectIndex = String(index);
     const open = button(project.title || 'Projet sans titre', () => {
       try { captureProject(true); } catch (error) { announce(error.message); return; }
       selected = project;
@@ -72,27 +228,88 @@ function syncProjectList() {
     });
     open.className = 'project-choice';
     open.setAttribute('aria-pressed', String(project === selected));
-    const up = button('↑', () => moveProject(index, index - 1), 'Monter ce projet');
-    const down = button('↓', () => moveProject(index, index + 1), 'Descendre ce projet');
-    up.disabled = index === 0;
-    down.disabled = index === draft.projects.length - 1;
-    row.append(open, up, down);
+    const grip = button('', () => {}, 'Déplacer ' + (project.title || 'le projet') + ' avec les flèches haut et bas');
+    grip.className = 'project-grip';
+    grip.disabled = Boolean(search) || draft.projects.length < 2;
+    grip.dataset.sort = String(index);
+    row.append(open, grip);
     return row;
   }));
+  if (!visible.length) {
+    const empty = node('li', search ? 'Aucun résultat.' : 'Ajoute un projet ou récupère tes projets locaux.');
+    empty.className = 'empty-row';
+    list.append(empty);
+  }
 }
 
 function moveProject(from, to) {
-  if (busy || to < 0 || to >= draft.projects.length) return;
+  if (busy || from === to || to < 0 || to >= draft.projects.length) return;
   const [project] = draft.projects.splice(from, 1);
   draft.projects.splice(to, 0, project);
+  markDirty();
   syncProjectList();
+  paintProjectPosition();
+}
+
+const projectList = get('projects');
+get('projectSearch').addEventListener('input', syncProjectList);
+projectList.addEventListener('keydown', event => {
+  const grip = event.target.closest('[data-sort]');
+  if (!grip || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+  const index = Number(grip.dataset.sort);
+  const next = index + (event.key === 'ArrowUp' ? -1 : 1);
+  event.preventDefault();
+  moveProject(index, next);
+  projectList.querySelector('[data-sort="' + next + '"]')?.focus();
+});
+projectList.addEventListener('pointerdown', event => {
+  const grip = event.target.closest('[data-sort]');
+  if (!grip || grip.disabled || event.button !== 0 || !event.isPrimary) return;
+  const row = grip.closest('[data-project-index]');
+  dragging = { index: Number(grip.dataset.sort), pointer: event.pointerId, row };
+  projectList.setPointerCapture(event.pointerId);
+  row.classList.add('dragging');
+});
+projectList.addEventListener('pointermove', event => {
+  if (dragging?.pointer !== event.pointerId) return;
+  dragging.target?.classList.remove('drop-before', 'drop-after');
+  dragging.target = undefined;
+  const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-project-index]');
+  if (!target || target === dragging.row || !projectList.contains(target)) return;
+  const rectangle = target.getBoundingClientRect();
+  dragging.target = target;
+  dragging.after = event.clientY > rectangle.top + rectangle.height / 2;
+  target.classList.add(dragging.after ? 'drop-after' : 'drop-before');
+});
+function finishDrag(event) {
+  if (event.pointerId !== dragging?.pointer) return;
+  const { index, target, after, row } = dragging;
+  dragging = undefined;
+  target?.classList.remove('drop-before', 'drop-after');
+  row.classList.remove('dragging');
+  if (target && event.type === 'pointerup') {
+    const targetIndex = Number(target.dataset.projectIndex);
+    const insertion = targetIndex + Number(after);
+    moveProject(index, insertion - Number(index < insertion));
+  }
+}
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) projectList.addEventListener(type, finishDrag);
+
+function paintProjectPosition() {
+  get('editorTitle').textContent = selected?.title || 'Fiche du projet';
+  get('projectPosition').hidden = !selected;
+  get('projectPosition').textContent = selected ? 'Projet ' + (draft.projects.indexOf(selected) + 1) : '';
 }
 
 function paintProject() {
   syncProjectList();
+  paintProjectPosition();
   editor.hidden = !selected;
   get('empty').hidden = Boolean(selected);
-  if (!selected) return;
+  if (!selected) {
+    paintMediaPreview(null);
+    return;
+  }
   editor.reset();
   const selector = editor.elements.categoryId;
   selector.replaceChildren(new Option('Sans catégorie', ''), ...draft.categories.map(category => new Option(category.fr, category.id)));
@@ -101,6 +318,7 @@ function paintProject() {
   editor.elements.clipStart.value = selected.clipStart ?? '';
   editor.elements.clipEnd.value = selected.clipEnd ?? '';
   showMedia(selected);
+  paintMediaPreview(selected);
 }
 
 function captureProject(allowBlank = false) {
@@ -113,6 +331,29 @@ function captureProject(allowBlank = false) {
   if (clipEnd !== null && clipEnd <= clipStart) throw new Error('La fin de l’aperçu doit suivre le début.');
   Object.assign(selected, values, { links, clipStart, clipEnd });
 }
+
+const playerElement = () => get('mediaPreview').querySelector('audio,video');
+for (const [id, field] of [['markClipStart', 'clipStart'], ['markClipEnd', 'clipEnd']]) {
+  get(id).addEventListener('click', () => {
+    const player = playerElement();
+    if (!player) return;
+    editor.elements[field].value = String(Math.round(player.currentTime * 10) / 10);
+    markDirty();
+  });
+}
+get('playClip').addEventListener('click', async () => {
+  const player = playerElement();
+  if (!player) return;
+  const start = Number(editor.elements.clipStart.value) || 0;
+  const end = editor.elements.clipEnd.value === '' ? player.duration : Number(editor.elements.clipEnd.value);
+  if (!Number.isFinite(player.duration) || start >= player.duration || end <= start || end > player.duration + .1) {
+    announce('Choisis un début et une fin dans la durée du média.');
+    return;
+  }
+  player.currentTime = start;
+  player.previewEnd = end;
+  try { await player.play(); } catch { announce('Impossible de lire cet extrait dans le navigateur.'); }
+});
 
 function paintHome() {
   const language = get('homeLanguage').value;
@@ -127,6 +368,7 @@ function paintHome() {
       const value = input.value.trim();
       if (value) content[field] = value;
       else delete content[field];
+      markDirty();
     });
     wrapper.append(input);
     return wrapper;
@@ -148,6 +390,7 @@ function paintCategories() {
         captureProject(true);
         draft.categories = draft.categories.filter(item => item !== category);
         for (const project of draft.projects) if (project.categoryId === category.id) project.categoryId = '';
+        markDirty();
         paintCategories();
         paintProject();
       } catch (error) { announce(error.message); }
@@ -160,6 +403,7 @@ function paintCategories() {
         if (!name.value.trim()) throw new Error('Indique le nom de la catégorie.');
         category.fr = name.value.trim();
         category.en = category.fr;
+        markDirty();
         paintProject();
       } catch (error) { announce(error.message); }
     });
@@ -172,6 +416,7 @@ function withDraftDefaults(value, draftRevision) {
     projects: Array.isArray(value.projects) ? value.projects : [],
     categories: draftRevision > 0 && Array.isArray(value.categories) ? value.categories : structuredClone(initialCategories),
     home: { fr: value.home?.fr ?? {}, en: value.home?.en ?? {} },
+    sound: normalizeSound(value.sound),
   };
 }
 
@@ -179,12 +424,15 @@ async function loadDraft() {
   if (!requireResult(await client.rpc('is_portfolio_admin'))) throw new Error('Ce compte n’a pas accès à l’administration.');
   const [draftResult, publicResult] = await Promise.all([
     client.from('portfolio_draft').select('revision,payload').eq('id', 1).single(),
-    client.from('portfolio_published').select('revision').eq('id', 1).maybeSingle(),
+    client.from('portfolio_published').select('revision,payload').eq('id', 1).maybeSingle(),
   ]);
   const row = requireResult(draftResult);
   revision = Number(row.revision);
   draft = withDraftDefaults(row.payload, revision);
-  published = requireResult(publicResult)?.revision ?? null;
+  const publicRow = requireResult(publicResult);
+  published = publicRow?.revision ?? null;
+  publishedProjectCount = publicRow?.payload?.projects?.length ?? 0;
+  dirty = false;
   selected = draft.projects[0];
   isAdmin = true;
   login.hidden = true;
@@ -194,16 +442,20 @@ async function loadDraft() {
   paintProject();
   paintCategories();
   paintHome();
+  paintSound();
 }
 
 function hideEditor() {
   isAdmin = false;
+  dirty = false;
+  closeSoundPreview();
   draft = undefined;
   selected = undefined;
   workspace.hidden = true;
   get('projects').replaceChildren();
   get('categories').replaceChildren();
   get('homeFields').replaceChildren();
+  get('inboxItems').replaceChildren();
   editor.reset();
   get('signOut').hidden = true;
   login.hidden = false;
@@ -234,6 +486,7 @@ async function saveDraft() {
     expected_revision: revision, next_payload: draft,
   }));
   revision = Number(valid);
+  dirty = false;
   syncRevisions();
   syncProjectList();
 }
@@ -249,6 +502,114 @@ async function uploadMedia(project, kind, file) {
   if (kind === 'audio') delete project.media.video;
   if (kind === 'video') delete project.media.audio;
 }
+
+const soundSelector = get('soundSlot');
+soundSelector.replaceChildren(...Object.entries(soundSlots).map(([id, label]) => new Option(label, id)));
+
+function closeSoundPreview() {
+  soundPreviewVersion++;
+  stopBuiltInSound?.();
+  stopBuiltInSound = undefined;
+  const preview = get('soundPreview');
+  preview.querySelector('audio')?.pause();
+  preview.replaceChildren();
+  preview.hidden = true;
+  get('playSound').textContent = 'Écouter';
+}
+
+function paintSound() {
+  closeSoundPreview();
+  const sound = draft.sound.slots[soundSelector.value];
+  get('soundVolume').value = sound.volume;
+  get('soundVolumeValue').textContent = sound.volume + ' %';
+  get('soundFade').value = draft.sound.fade / 1000;
+  get('soundFadeValue').textContent = (draft.sound.fade / 1000).toLocaleString('fr') + ' s';
+  get('soundStatus').textContent = sound.path ? 'Fichier personnalisé' : 'Son intégré Astrën';
+  get('removeSound').disabled = !sound.path;
+}
+
+soundSelector.addEventListener('change', paintSound);
+get('soundVolume').addEventListener('input', event => {
+  const volume = Number(event.target.value);
+  draft.sound.slots[soundSelector.value].volume = volume;
+  get('soundVolumeValue').textContent = volume + ' %';
+  const preview = get('soundPreview').querySelector('audio');
+  if (preview) preview.volume = volume / 100;
+  markDirty();
+});
+get('soundFade').addEventListener('input', event => {
+  draft.sound.fade = Math.round(Number(event.target.value) * 1000);
+  get('soundFadeValue').textContent = Number(event.target.value).toLocaleString('fr') + ' s';
+  markDirty();
+});
+get('soundFile').addEventListener('change', event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const slot = soundSelector.value;
+  run('Envoi du son dans le brouillon…', async () => {
+    const extension = file.name.match(/\.([a-z0-9]{1,8})$/i)?.[1]?.toLowerCase() || 'bin';
+    const path = 'ambience/' + slot + '/' + crypto.randomUUID() + '.' + extension;
+    requireResult(await client.storage.from(mediaBucket).upload(path, file, {
+      upsert: false, ...(file.type ? { contentType: file.type } : {}),
+    }));
+    draft.sound.slots[slot].path = path;
+    markDirty();
+    event.target.value = '';
+    paintSound();
+    announce('Son ajouté. Il sera utilisé sur le site après publication.');
+  });
+});
+get('removeSound').addEventListener('click', () => {
+  delete draft.sound.slots[soundSelector.value].path;
+  markDirty();
+  paintSound();
+});
+get('playSound').addEventListener('click', async () => {
+  const button = get('playSound');
+  if (button.textContent === 'Arrêter') {
+    closeSoundPreview();
+    return;
+  }
+  const slot = soundSelector.value;
+  const sound = draft.sound.slots[slot];
+  const version = ++soundPreviewVersion;
+  button.textContent = 'Arrêter';
+  try {
+    if (sound.path) {
+      const url = await mediaUrl(sound.path);
+      if (version !== soundPreviewVersion) return;
+      const audio = node('audio');
+      audio.controls = true;
+      audio.volume = sound.volume / 100;
+      audio.src = url;
+      audio.addEventListener('ended', closeSoundPreview, { once: true });
+      const preview = get('soundPreview');
+      preview.replaceChildren(audio);
+      preview.hidden = false;
+      await audio.play();
+    } else {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) throw new Error('Ce navigateur ne permet pas l’écoute du son intégré.');
+      const context = new AudioContext();
+      await context.resume();
+      if (version !== soundPreviewVersion) { await context.close(); return; }
+      const source = context.createBufferSource();
+      const gain = context.createGain();
+      source.buffer = synthSound(context, slot);
+      gain.gain.value = sound.volume / 100;
+      source.connect(gain).connect(context.destination);
+      source.addEventListener('ended', () => {
+        if (version === soundPreviewVersion) closeSoundPreview();
+      }, { once: true });
+      stopBuiltInSound = () => { if (context.state !== 'closed') context.close().catch(() => {}); };
+      source.start();
+    }
+  } catch (error) {
+    if (version !== soundPreviewVersion) return;
+    closeSoundPreview();
+    announce(error.message || 'Impossible de lire ce son.');
+  }
+});
 
 async function readLocalMedia(key) {
   if (!window.indexedDB) return undefined;
@@ -284,6 +645,7 @@ get('importLocal').addEventListener('click', () => run('Récupération des proje
     imported.push(project);
   }
   draft.projects.push(...imported);
+  if (imported.length) markDirty();
   selected ??= imported[0];
   paintProject();
   announce(imported.length + ' projet(s) récupéré(s). Enregistre le brouillon pour les retrouver sur un autre appareil.');
@@ -295,6 +657,7 @@ get('newProject').addEventListener('click', () => {
     const id = Math.max(Date.now(), ...draft.projects.map(project => project.id + 1));
     selected = { id, title: '', categoryId: '', media: {}, links: [] };
     draft.projects.push(selected);
+    markDirty();
     paintProject();
     editor.elements.title.focus();
   } catch (error) { announce(error.message); }
@@ -302,26 +665,34 @@ get('newProject').addEventListener('click', () => {
 get('removeProject').addEventListener('click', () => {
   if (!selected || !confirm('Retirer ce projet du brouillon ?')) return;
   draft.projects = draft.projects.filter(project => project !== selected);
+  markDirty();
   selected = draft.projects[0];
   paintProject();
 });
 get('removePlayback').addEventListener('click', () => {
   delete selected.media.audio;
   delete selected.media.video;
+  markDirty();
   showMedia(selected);
+  paintMediaPreview(selected);
 });
 get('removeCover').addEventListener('click', () => {
   delete selected.media.cover;
+  markDirty();
   showMedia(selected);
+  paintMediaPreview(selected);
 });
 editor.addEventListener('submit', event => event.preventDefault());
+editor.addEventListener('input', event => { if (!event.target.dataset.media) markDirty(); });
 editor.addEventListener('change', event => {
   const { media } = event.target.dataset;
   const file = event.target.files?.[0];
   if (!media || !file || !selected) return;
   run('Envoi du média privé…', async () => {
     await uploadMedia(selected, media, file);
+    markDirty();
     showMedia(selected);
+    paintMediaPreview(selected);
     event.target.value = '';
     announce('Média ajouté au brouillon. Il sera visible après publication.');
   });
@@ -336,6 +707,7 @@ get('categoryForm').addEventListener('submit', event => {
       throw new Error('Cette catégorie existe déjà.');
     }
     draft.categories.push({ id: crypto.randomUUID(), fr: value, en: value });
+    markDirty();
     event.target.reset();
     paintCategories();
     paintProject();
@@ -349,11 +721,13 @@ get('saveDraft').addEventListener('click', () => run('Enregistrement…', async 
 get('publish').addEventListener('click', () => run('Publication…', async () => {
   await saveDraft();
   published = requireResult(await client.rpc('publish_portfolio', { expected_revision: revision }));
+  publishedProjectCount = draft.projects.length;
   syncRevisions();
   announce('Version publiée. Les visiteurs voient les nouveaux contenus en rechargeant la page.');
 }));
 get('signOut').addEventListener('click', async () => {
   if (busy) return;
+  if (dirty && !confirm('Quitter la session sans enregistrer le brouillon ?')) return;
   const { error } = await client.auth.signOut({ scope: 'local' });
   if (error) { announce(error.message); return; }
   hideEditor();

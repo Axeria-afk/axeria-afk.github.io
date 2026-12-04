@@ -11,7 +11,7 @@
 <body>
   <header class="top">
     <a class="brand" href="./">CLÉMENT GUILLON<span>.</span></a>
-    <button id="signOut" type="button" hidden>Déconnexion</button>
+    <div class="top-actions"><a class="button" href="./" target="_blank" rel="noopener">Voir le site ↗</a><button id="signOut" type="button" hidden>Déconnexion</button></div>
   </header>
   <main>
     <h1>Administration</h1>
@@ -23,27 +23,33 @@
     </form>
 
     <div id="workspace" hidden>
+      <nav class="work-tabs" aria-label="Sections de l’administration">
+        <button type="button" data-panel="workProjects" aria-pressed="true">Projets</button>
+        <button type="button" data-panel="workHome" aria-pressed="false">Accueil</button>
+        <button type="button" data-panel="workCategories" aria-pressed="false">Catégories</button>
+        <button type="button" data-panel="workSound" aria-pressed="false">Régie sonore</button>
+        <button type="button" data-panel="workInbox" aria-pressed="false">Messages et avis</button>
+      </nav>
+      <div class="overview" aria-label="État du portfolio">
+        <div><span>Projets dans le brouillon</span><strong id="draftCount">0</strong></div>
+        <div><span>Projets en ligne</span><strong id="publicCount">0</strong></div>
+        <div><span>Catégories</span><strong id="categoryCount">0</strong></div>
+      </div>
       <div class="toolbar">
-        <p id="revisions"></p>
+        <div class="publish-state"><p id="revisions"></p><span id="draftState" class="state-chip" hidden>Modifications à enregistrer</span></div>
         <button id="importLocal" type="button">Récupérer mes projets locaux</button>
         <button id="saveDraft" type="button">Enregistrer le brouillon</button>
         <button id="publish" class="primary" type="button">Publier sur le site</button>
       </div>
-      <div class="layout">
-        <section class="panel">
+      <div id="workProjects" class="layout work-panel">
+        <section class="panel project-sidebar">
           <div class="row"><h2>Projets</h2><button id="newProject" type="button">+ Ajouter</button></div>
+          <label class="project-search">Rechercher <input id="projectSearch" type="search" placeholder="Nom, rôle ou catégorie"></label>
+          <p class="hint" id="projectListHint">Glisse les poignées pour réorganiser les projets.</p>
           <ol id="projects"></ol>
-          <details>
-            <summary>Gérer les catégories</summary>
-            <form id="categoryForm" class="row">
-              <label>Nom <input name="name" maxlength="60" required></label>
-              <button type="submit">Ajouter</button>
-            </form>
-            <div id="categories"></div>
-          </details>
         </section>
-        <section class="panel">
-          <h2>Fiche du projet</h2>
+        <section class="panel project-editor">
+          <div class="row"><h2 id="editorTitle">Fiche du projet</h2><span id="projectPosition" class="state-chip" hidden></span></div>
           <p id="empty">Sélectionne un projet ou ajoute-en un.</p>
           <form id="project" hidden>
             <label>Titre <input name="title" maxlength="100" required></label>
@@ -55,28 +61,66 @@
             <label>Résumé anglais <textarea name="en" maxlength="500"></textarea></label>
             <label>Descriptif détaillé <textarea name="details" maxlength="5000"></textarea></label>
             <label>Liens des plateformes <textarea name="links" maxlength="4000" placeholder="Un lien HTTPS par ligne"></textarea></label>
-            <div class="fields">
-              <label>Début de l’aperçu (s) <input name="clipStart" type="number" min="0" step="0.1"></label>
-              <label>Fin de l’aperçu (s) <input name="clipEnd" type="number" min="0" step="0.1"></label>
-            </div>
             <div class="media">
-              <label>Pochette <input type="file" data-media="cover" accept="image/jpeg,image/png,image/webp,image/avif"></label>
-              <label>Audio <input type="file" data-media="audio" accept="audio/*,.wav,.aif,.aiff"></label>
-              <label>Vidéo <input type="file" data-media="video" accept="video/*,.mov"></label>
-              <p id="mediaStatus"></p>
-              <button id="removePlayback" type="button">Retirer le son ou la vidéo</button>
-              <button id="removeCover" type="button">Retirer la pochette</button>
+              <h3>Médias et extrait</h3>
+              <div id="mediaPreview" class="media-preview" hidden></div>
+              <div class="fields uploads">
+                <label>Pochette <input type="file" data-media="cover" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+                <label>Audio <input type="file" data-media="audio" accept="audio/*,.wav,.aif,.aiff"></label>
+                <label>Vidéo <input type="file" data-media="video" accept="video/*,.mov"></label>
+              </div>
+              <p class="hint" id="mediaStatus"></p>
+              <div class="fields">
+                <label>Début de l’aperçu (s) <input name="clipStart" type="number" min="0" step="0.1"></label>
+                <label>Fin de l’aperçu (s) <input name="clipEnd" type="number" min="0" step="0.1"></label>
+              </div>
+              <div class="inline-actions">
+                <button id="markClipStart" type="button" hidden>Marquer le début</button>
+                <button id="markClipEnd" type="button" hidden>Marquer la fin</button>
+                <button id="playClip" type="button" hidden>Écouter ou voir l’extrait</button>
+                <button id="removePlayback" type="button">Retirer le son ou la vidéo</button>
+                <button id="removeCover" type="button">Retirer la pochette</button>
+              </div>
             </div>
             <button type="button" class="danger" id="removeProject">Supprimer ce projet du brouillon</button>
           </form>
         </section>
       </div>
-      <section class="panel home">
+      <section id="workHome" class="panel work-panel" hidden>
         <div class="row">
           <h2>Textes de l’accueil</h2>
           <label>Langue <select id="homeLanguage"><option value="fr">Français</option><option value="en">English</option></select></label>
         </div>
         <div id="homeFields" class="fields"></div>
+      </section>
+      <section id="workCategories" class="panel work-panel" hidden>
+        <h2>Catégories</h2>
+        <form id="categoryForm" class="row">
+          <label>Nom <input name="name" maxlength="60" required></label>
+          <button type="submit">Ajouter une catégorie</button>
+        </form>
+        <div id="categories"></div>
+      </section>
+      <section id="workSound" class="panel work-panel" hidden>
+        <div class="row"><h2>Régie sonore</h2><span class="state-chip">Intro 2,35 s · Transition 0,22 s</span></div>
+        <div class="fields sound-settings">
+          <label>Son à régler <select id="soundSlot"></select></label>
+          <label>Fondu entre ambiances <input id="soundFade" type="range" min="0" max="10" step=".05"><output id="soundFadeValue"></output></label>
+          <label>Fichier personnalisé <input id="soundFile" type="file" accept="audio/*"></label>
+          <label>Volume <input id="soundVolume" type="range" min="0" max="100" step="1"><output id="soundVolumeValue"></output></label>
+        </div>
+        <p id="soundStatus" class="hint"></p>
+        <div id="soundPreview" class="media-preview" hidden></div>
+        <div class="inline-actions"><button id="playSound" type="button">Écouter</button><button id="removeSound" type="button">Rétablir le son intégré</button></div>
+      </section>
+      <section id="workInbox" class="panel work-panel" hidden>
+        <div class="row"><h2>Messages et avis</h2><button id="refreshInbox" type="button">Actualiser</button></div>
+        <div class="fields">
+          <label>Type <select id="inboxKind"><option value="all">Tous</option><option value="contact">Messages de contact</option><option value="review">Recommandations</option></select></label>
+          <label>État <select id="inboxFilter"><option value="pending">En attente</option><option value="published">Avis publiés</option><option value="archived">Archives</option></select></label>
+        </div>
+        <div id="inboxItems"></div>
+        <button id="moreInbox" type="button" hidden>Charger plus</button>
       </section>
     </div>
   </main>

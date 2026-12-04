@@ -1,4 +1,5 @@
 import { portfolioConfig } from './portfolio-config.mjs';
+import { soundSlots, soundVolumes } from './portfolio-sound.mjs';
 
 export const mediaBucket = 'portfolio-media';
 
@@ -44,12 +45,31 @@ export function checkedLinks(lines) {
   });
 }
 
+export function normalizeSound(input) {
+  const fade = Number(input?.fade ?? 850);
+  return {
+    fade: Number.isFinite(fade) ? Math.min(10000, Math.max(0, fade)) : 850,
+    slots: Object.fromEntries(Object.keys(soundSlots).map(slot => {
+      const value = input?.slots?.[slot];
+      const volume = Number(value?.volume ?? soundVolumes[slot]);
+      const path = value?.path;
+      const safePath = typeof path === 'string' && path.startsWith('ambience/' + slot + '/') &&
+        /^[a-z0-9/_.-]+$/i.test(path) && !path.includes('..');
+      return [slot, {
+        volume: Number.isFinite(volume) ? Math.min(100, Math.max(0, volume)) : soundVolumes[slot],
+        ...(safePath ? { path } : {}),
+      }];
+    })),
+  };
+}
+
 export function publicDocument(payload) {
   const projects = Array.isArray(payload?.projects) ? payload.projects : [];
   const categories = Array.isArray(payload?.categories) ? payload.categories : [];
   const allowedMedia = ['cover', 'audio', 'video'];
   return {
     home: payload?.home ?? { fr: {}, en: {} },
+    sound: normalizeSound(payload?.sound),
     categories: categories.filter(item => typeof item?.id === 'string' &&
       typeof item.fr === 'string' && typeof item.en === 'string'),
     projects: projects.filter(project => Number.isSafeInteger(project?.id) && typeof project.title === 'string')
