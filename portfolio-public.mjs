@@ -1,4 +1,26 @@
-import { connectPortfolio, mediaBucket, publicDocument, requireResult } from './portfolio-cloud.mjs';
+import { connectPortfolio, mediaBucket, publicDocument, requireResult } from './portfolio-cloud.mjs?v=liens-1';
+import { profileHref, profileIcon, profileServices } from './portfolio-links.mjs';
+
+function showProfileLinks(values) {
+  const group = document.getElementById('publicProfileLinks');
+  const links = profileServices.filter(service => values[service.id]).map(service => {
+    const link = document.createElement('a');
+    link.className = 'platform-link';
+    link.dataset.platform = service.id;
+    link.href = profileHref(service, values[service.id]);
+    link.title = service.name;
+    link.setAttribute('aria-label', service.name);
+    if (service.id !== 'email') {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    link.append(profileIcon(service));
+    return link;
+  });
+  group.replaceChildren(...links);
+  group.hidden = !links.length;
+  document.getElementById('publicProfileTitle').hidden = !links.length;
+}
 
 async function loadPublishedPortfolio() {
   const client = await connectPortfolio(undefined, { publicOnly: true });
@@ -15,6 +37,7 @@ async function loadPublishedPortfolio() {
   if (!row) return;
 
   const content = publicDocument(row.payload);
+  showProfileLinks(content.profileLinks);
   const objects = new Map(content.projects.flatMap(project =>
     Object.entries(project.media).map(([kind, path]) => [project.id + ':' + kind, path])));
   for (const [slot, sound] of Object.entries(content.sound.slots)) {

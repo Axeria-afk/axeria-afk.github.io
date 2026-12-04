@@ -1,5 +1,6 @@
-import { checkedLinks, connectPortfolio, mediaBucket, requireResult, normalizeSound } from './portfolio-cloud.mjs';
+import { checkedLinks, connectPortfolio, mediaBucket, requireResult, normalizeSound } from './portfolio-cloud.mjs?v=liens-1';
 import { synthSound, soundSlots, soundVolumes } from './portfolio-sound.mjs';
+import { profileIcon, profileServices, profileValue, readProfileLinks } from './portfolio-links.mjs';
 
 const get = id => document.getElementById(id);
 const workspace = get('workspace');
@@ -37,6 +38,7 @@ let mediaPreviewVersion = 0;
 let soundPreviewVersion = 0;
 let stopBuiltInSound;
 let dragging;
+let profileActive;
 
 const announce = message => { notifications.textContent = message; };
 
@@ -375,6 +377,65 @@ function paintHome() {
   }));
 }
 
+const profileButtons = get('profileLinkButtons');
+const profileInput = get('profileLinkInput');
+const profileHelp = get('profileLinkHelp');
+const profileControls = new Map(profileServices.map(service => {
+  const control = button('', () => editProfile(service), service.name);
+  control.className = 'profile-icon';
+  control.dataset.service = service.id;
+  control.title = service.name;
+  control.setAttribute('aria-pressed', 'false');
+  control.setAttribute('aria-controls', 'profileLinkField');
+  control.append(profileIcon(service));
+  profileButtons.append(control);
+  return [service.id, control];
+}));
+
+function paintProfileLinks() {
+  for (const [id, control] of profileControls) {
+    const active = profileActive?.id === id;
+    control.setAttribute('aria-pressed', String(active));
+    control.classList.toggle('has-link', Boolean(draft.profileLinks[id]));
+  }
+}
+
+function editProfile(service) {
+  profileActive = service;
+  get('profileLinkField').hidden = false;
+  get('profileLinkLabel').textContent = service.name;
+  profileInput.type = service.id === 'email' ? 'email' : 'url';
+  profileInput.placeholder = service.id === 'email' ? 'contact@exemple.fr' : 'https://' + service.hosts[0] + '/…';
+  profileInput.value = draft.profileLinks[service.id] ?? '';
+  profileInput.removeAttribute('aria-invalid');
+  profileHelp.textContent = '';
+  paintProfileLinks();
+  profileInput.focus();
+}
+
+profileInput.addEventListener('input', () => {
+  if (!profileActive) return;
+  if (profileInput.value.trim()) draft.profileLinks[profileActive.id] = profileInput.value.trim();
+  else delete draft.profileLinks[profileActive.id];
+  profileInput.removeAttribute('aria-invalid');
+  profileHelp.textContent = '';
+  paintProfileLinks();
+  markDirty();
+});
+profileInput.addEventListener('blur', () => {
+  if (!profileActive) return;
+  try { profileValue(profileActive, profileInput.value); }
+  catch (error) {
+    profileInput.setAttribute('aria-invalid', 'true');
+    profileHelp.textContent = error.message;
+  }
+});
+get('clearProfileLink').addEventListener('click', () => {
+  if (!profileActive || !draft.profileLinks[profileActive.id]) return;
+  profileInput.value = '';
+  profileInput.dispatchEvent(new Event('input'));
+});
+
 function paintCategories() {
   get('categories').replaceChildren(...draft.categories.map(category => {
     const form = node('form');
@@ -416,6 +477,7 @@ function withDraftDefaults(value, draftRevision) {
     projects: Array.isArray(value.projects) ? value.projects : [],
     categories: draftRevision > 0 && Array.isArray(value.categories) ? value.categories : structuredClone(initialCategories),
     home: { fr: value.home?.fr ?? {}, en: value.home?.en ?? {} },
+    profileLinks: readProfileLinks(value.profileLinks),
     sound: normalizeSound(value.sound),
   };
 }
@@ -442,6 +504,9 @@ async function loadDraft() {
   paintProject();
   paintCategories();
   paintHome();
+  profileActive = undefined;
+  get('profileLinkField').hidden = true;
+  paintProfileLinks();
   paintSound();
 }
 
@@ -455,6 +520,9 @@ function hideEditor() {
   get('projects').replaceChildren();
   get('categories').replaceChildren();
   get('homeFields').replaceChildren();
+  profileActive = undefined;
+  profileInput.value = '';
+  get('profileLinkField').hidden = true;
   get('inboxItems').replaceChildren();
   editor.reset();
   get('signOut').hidden = true;
@@ -482,6 +550,20 @@ async function run(message, operation) {
 async function saveDraft() {
   captureProject();
   for (const project of draft.projects) if (!project.title?.trim()) throw new Error('Tous les projets doivent avoir un titre.');
+  const profileLinks = {};
+  for (const service of profileServices) {
+    try {
+      const value = profileValue(service, draft.profileLinks[service.id]);
+      if (value) profileLinks[service.id] = value;
+    } catch (error) {
+      document.querySelector('[data-panel="workLinks"]').click();
+      editProfile(service);
+      profileInput.setAttribute('aria-invalid', 'true');
+      profileHelp.textContent = error.message;
+      throw error;
+    }
+  }
+  draft.profileLinks = profileLinks;
   const valid = requireResult(await client.rpc('save_portfolio_draft', {
     expected_revision: revision, next_payload: draft,
   }));

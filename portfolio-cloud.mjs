@@ -1,5 +1,6 @@
 import { portfolioConfig } from './portfolio-config.mjs';
 import { soundSlots, soundVolumes } from './portfolio-sound.mjs';
+import { readProfileLinks } from './portfolio-links.mjs';
 
 export const mediaBucket = 'portfolio-media';
 
@@ -69,6 +70,7 @@ export function publicDocument(payload) {
   const allowedMedia = ['cover', 'audio', 'video'];
   return {
     home: payload?.home ?? { fr: {}, en: {} },
+    profileLinks: readProfileLinks(payload?.profileLinks),
     sound: normalizeSound(payload?.sound),
     categories: categories.filter(item => typeof item?.id === 'string' &&
       typeof item.fr === 'string' && typeof item.en === 'string'),

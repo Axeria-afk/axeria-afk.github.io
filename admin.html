@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Administration · Clément GUILLON</title>
-  <link rel="stylesheet" href="./portfolio-admin.css">
-  <script type="module" src="./portfolio-admin.mjs"></script>
+  <link rel="stylesheet" href="./portfolio-admin.css?v=liens-1">
+  <script type="module" src="./portfolio-admin.mjs?v=liens-1"></script>
 </head>
 <body>
   <header class="top">
@@ -26,6 +26,7 @@
       <nav class="work-tabs" aria-label="Sections de l’administration">
         <button type="button" data-panel="workProjects" aria-pressed="true">Projets</button>
         <button type="button" data-panel="workHome" aria-pressed="false">Accueil</button>
+        <button type="button" data-panel="workLinks" aria-pressed="false">Liens</button>
         <button type="button" data-panel="workCategories" aria-pressed="false">Catégories</button>
         <button type="button" data-panel="workSound" aria-pressed="false">Régie sonore</button>
         <button type="button" data-panel="workInbox" aria-pressed="false">Messages et avis</button>
@@ -92,6 +93,16 @@
           <label>Langue <select id="homeLanguage"><option value="fr">Français</option><option value="en">English</option></select></label>
         </div>
         <div id="homeFields" class="fields"></div>
+      </section>
+      <section id="workLinks" class="panel work-panel" hidden>
+        <h2>Liens du portfolio</h2>
+        <p class="hint">Clique sur un logo pour ajouter ou modifier ton lien.</p>
+        <div id="profileLinkButtons" class="profile-buttons" role="group" aria-label="Plateformes"></div>
+        <div id="profileLinkField" class="profile-field" hidden>
+          <label><span id="profileLinkLabel"></span><input id="profileLinkInput" maxlength="1000" aria-describedby="profileLinkHelp"></label>
+          <button id="clearProfileLink" type="button">Retirer le lien</button>
+          <p id="profileLinkHelp" class="hint" role="status"></p>
+        </div>
       </section>
       <section id="workCategories" class="panel work-panel" hidden>
         <h2>Catégories</h2>
