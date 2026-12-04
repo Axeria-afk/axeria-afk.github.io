@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <title>Administration · Clément GUILLON</title>
   <link rel="stylesheet" href="./portfolio-admin.css?v=suppression-4">
-  <script type="module" src="./portfolio-admin.mjs?v=suppression-4"></script>
+  <script type="module" src="./portfolio-admin.mjs?v=enregistrer-5"></script>
 </head>
 <body>
   <header class="top">
@@ -32,15 +32,15 @@
         <button type="button" data-panel="workInbox" aria-pressed="false">Messages et avis</button>
       </nav>
       <div class="overview" aria-label="État du portfolio">
-        <div><span>Projets dans le brouillon</span><strong id="draftCount">0</strong></div>
+        <div><span>Projets à gérer</span><strong id="draftCount">0</strong></div>
         <div><span>Projets en ligne</span><strong id="publicCount">0</strong></div>
         <div><span>Catégories</span><strong id="categoryCount">0</strong></div>
       </div>
       <div class="toolbar">
         <div class="publish-state"><p id="revisions"></p><span id="draftState" class="state-chip" hidden>Modifications à enregistrer</span></div>
         <button id="importLocal" type="button">Récupérer mes projets locaux</button>
-        <button id="saveDraft" type="button">Enregistrer le brouillon</button>
-        <button id="publish" class="primary" type="button">Publier sur le site</button>
+        <button id="saveOrder" type="button" hidden>Enregistrer l’ordre</button>
+        <button id="saveChanges" class="primary" type="button">Enregistrer les modifications</button>
       </div>
       <div id="workProjects" class="layout work-panel">
         <section class="panel project-sidebar">
@@ -90,6 +90,7 @@
                 <button id="removeCover" type="button">Retirer la pochette</button>
               </div>
             </div>
+            <button type="submit" class="primary">Enregistrer les modifications</button>
           </form>
         </section>
       </div>
@@ -128,7 +129,7 @@
         </div>
         <p id="soundStatus" class="hint"></p>
         <div id="soundPreview" class="media-preview" hidden></div>
-        <div class="inline-actions"><button id="playSound" type="button">Écouter le brouillon</button><button id="removeSound" type="button">Rétablir le son intégré</button><button id="publishSound" class="primary" type="button">Publier les sons</button></div>
+        <div class="inline-actions"><button id="playSound" type="button">Écouter les réglages</button><button id="removeSound" type="button">Rétablir le son intégré</button></div>
       </section>
       <section id="workInbox" class="panel work-panel" hidden>
         <div class="row"><h2>Messages et avis</h2><button id="refreshInbox" type="button">Actualiser</button></div>

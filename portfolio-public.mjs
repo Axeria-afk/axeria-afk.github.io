@@ -61,7 +61,12 @@ async function loadPublishedPortfolio() {
     return url;
   };
   window.dispatchEvent(new CustomEvent('portfolio:sound-published', { detail: content.sound }));
-  if (hasSharedProjects) window.dispatchEvent(new CustomEvent('portfolio:published', { detail: content }));
+  window.dispatchEvent(new CustomEvent('portfolio:published', { detail: {
+    ...content,
+    hasSharedProjects,
+    hasSharedCategories: Array.isArray(row.payload.categories),
+    hasSharedHome: Boolean(row.payload.home),
+  } }));
 }
 
 loadPublishedPortfolio()

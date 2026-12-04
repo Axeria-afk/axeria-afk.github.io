@@ -315,7 +315,7 @@
   }
   try{setIntroNames(JSON.parse(localStorage.getItem('portfolioHomeText')||'{}')[homeLanguage]||{});}catch{}
   window.addEventListener('portfolio:published',event=>{
-    if(intro.open&&intro.classList.contains('is-waiting'))setIntroNames(event.detail.home[homeLanguage]||{});
+    if(event.detail.hasSharedHome&&intro.open&&intro.classList.contains('is-waiting'))setIntroNames(event.detail.home[homeLanguage]||{});
   });
   if (typeof intro.showModal !== 'function') return;
   const entry=document.getElementById('enterPortfolio');
@@ -800,9 +800,9 @@ function applyHomeText(){
 window.addEventListener('portfolio:reviews',event=>{reviews=event.detail.map(review=>({...review,state:'published'}));render();});
 window.addEventListener('portfolio:published',event=>{
   const content=event.detail;
-  projects=content.projects;
-  projectTags=content.categories;
-  publishedHomeText=content.home;
+  if(content.hasSharedProjects)projects=content.projects;
+  if(content.hasSharedCategories)projectTags=content.categories;
+  if(content.hasSharedHome)publishedHomeText=content.home;
   applyLanguage();
 });
 window.addEventListener('hashchange',syncView);syncView();countVisit();applyLanguage();
@@ -1145,5 +1145,5 @@ window.addEventListener('hashchange',syncView);syncView();countVisit();applyLang
   attachParticles(hero,hero?.querySelector('.hero-emblem-crop'));
 })();
 </script>
-<script type="module" src="./portfolio-public.mjs?v=sons-2"></script>
+<script type="module" src="./portfolio-public.mjs?v=enregistrer-5"></script>
 </body></html>
