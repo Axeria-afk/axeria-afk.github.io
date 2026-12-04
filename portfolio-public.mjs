@@ -1,13 +1,15 @@
 import { connectPortfolio, mediaBucket, publicDocument, requireResult } from './portfolio-cloud.mjs?v=liens-1';
-import { profileHref, profileIcon, profileServices } from './portfolio-links.mjs';
+import { astrenServices, profileHref, profileIcon, profileServices, profileValue } from './portfolio-links.mjs?v=astren-1';
 
-function showProfileLinks(values) {
-  const group = document.getElementById('publicProfileLinks');
-  const links = profileServices.filter(service => values[service.id]).map(service => {
+function showLinks(group, services, values) {
+  const links = services.flatMap(service => {
+    let value;
+    try { value = profileValue(service, values?.[service.id]); } catch { return []; }
+    if (!value) return [];
     const link = document.createElement('a');
     link.className = 'platform-link';
     link.dataset.platform = service.id;
-    link.href = profileHref(service, values[service.id]);
+    link.href = profileHref(service, value);
     link.title = service.name;
     link.setAttribute('aria-label', service.name);
     if (service.id !== 'email') {
@@ -19,7 +21,7 @@ function showProfileLinks(values) {
   });
   group.replaceChildren(...links);
   group.hidden = !links.length;
-  document.getElementById('publicProfileTitle').hidden = !links.length;
+  return links.length;
 }
 
 async function loadPublishedPortfolio() {
@@ -38,7 +40,10 @@ async function loadPublishedPortfolio() {
 
   const content = publicDocument(row.payload);
   const hasSharedProjects = Array.isArray(row.payload.projects);
-  showProfileLinks(content.profileLinks);
+  const profileCount = showLinks(document.getElementById('publicProfileLinks'), profileServices, content.profileLinks);
+  document.getElementById('publicProfileTitle').hidden = !profileCount;
+  const artistLinks = document.getElementById('astrenPlatformLinks');
+  if (artistLinks) showLinks(artistLinks, astrenServices, content.home.astren?.links);
   const objects = new Map(content.projects.flatMap(project =>
     Object.entries(project.media).map(([kind, path]) => [project.id + ':' + kind, path])));
   for (const [slot, sound] of Object.entries(content.sound.slots)) {
