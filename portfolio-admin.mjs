@@ -1,6 +1,6 @@
 import { checkedConfig, checkedLinks, connectPortfolio, mediaBucket, requireResult, normalizeSound } from './portfolio-cloud.mjs?v=liens-1';
 import { synthSound, soundSlots, soundVolumes } from './portfolio-sound.mjs';
-import { astrenServices, profileIcon, profileServices, profileValue, readProfileLinks } from './portfolio-links.mjs?v=astren-1';
+import { astrenServices, profileIcon, profileServices, profileValue, projectServices, readProfileLinks } from './portfolio-links.mjs?v=plateformes-2';
 
 const get = id => document.getElementById(id);
 const workspace = get('workspace');
@@ -39,7 +39,8 @@ let isAdmin = false;
 let activePanel = 'workProjects';
 const changes = new Set();
 const pendingProjectForms = new Map();
-const editableProjectFields = [...fields, 'links', 'clipStart', 'clipEnd'];
+const pendingProjectLinks = new Map();
+const editableProjectFields = [...fields, 'clipStart', 'clipEnd'];
 const editKinds = { workHome: 'home', workLinks: 'profileLinks', workCategories: 'categories', workSound: 'sound' };
 let publishedSound = normalizeSound();
 let mediaPreviewVersion = 0;
@@ -351,7 +352,8 @@ function paintProject() {
   editor.reset();
   paintProjectCategories(selected.categoryId);
   for (const field of fields) editor.elements[field].value = selected[field] ?? '';
-  editor.elements.links.value = (selected.links ?? []).join('\n');
+  if (editor.elements.links) editor.elements.links.value = (selected.links ?? []).join('\n');
+  paintProjectPlatforms(selected);
   editor.elements.clipStart.value = selected.clipStart ?? '';
   editor.elements.clipEnd.value = selected.clipEnd ?? '';
   const pending = pendingProjectForms.get(selected.id);
@@ -376,7 +378,16 @@ function captureProject() {
   if (!selected) return;
   const values = Object.fromEntries(fields.map(field => [field, editor.elements[field].value.trim()]));
   if (!values.title) throw new Error('Donne un titre au projet.');
-  const links = checkedLinks(editor.elements.links.value);
+  const links = editor.elements.links ? checkedLinks(editor.elements.links.value) : [...(selected.links ?? [])];
+  for (const [service, value] of pendingProjectLinks.get(selected.id) ?? []) {
+    let updated;
+    try { updated = profileValue(service, value); }
+    catch (error) { throw new Error(service.name + ' : ' + error.message); }
+    const matches = links.map(link => platformLink(service, link));
+    const index = matches.indexOf(true);
+    for (let i = links.length - 1; i >= 0; i--) if (matches[i]) links.splice(i, 1);
+    if (updated) links.splice(index < 0 ? links.length : index, 0, updated);
+  }
   const clipStart = Number(editor.elements.clipStart.value) || 0;
   const clipEnd = editor.elements.clipEnd.value ? Number(editor.elements.clipEnd.value) : null;
   if (clipEnd !== null && clipEnd <= clipStart) throw new Error('La fin de l’aperçu doit suivre le début.');
@@ -467,6 +478,85 @@ function editProfile(service) {
   profileInput.focus();
 }
 
+function paintPlatformEditor(container, services, read, write) {
+  const group = node('div');
+  group.className = 'profile-buttons';
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', 'Plateformes');
+  const field = node('div');
+  field.className = 'profile-field';
+  field.hidden = true;
+  const label = node('label');
+  const name = node('span');
+  const input = node('input');
+  input.type = 'url';
+  input.maxLength = 1000;
+  const feedback = node('p');
+  feedback.setAttribute('role', 'status');
+  label.append(name, input);
+  let active;
+  const controls = new Map(services.map(service => {
+    const control = button('', () => {
+      active = service;
+      name.textContent = service.name;
+      input.placeholder = 'https://' + service.hosts[0] + '/…';
+      input.value = read(service);
+      feedback.textContent = '';
+      input.removeAttribute('aria-invalid');
+      field.hidden = false;
+      refresh();
+      input.focus();
+    }, service.name);
+    control.title = service.name;
+    control.className = 'profile-icon';
+    control.append(profileIcon(service));
+    group.append(control);
+    return [service, control];
+  }));
+  function refresh() {
+    for (const [service, control] of controls) {
+      control.setAttribute('aria-pressed', String(service === active));
+      control.classList.toggle('has-link', Boolean(platformLink(service, read(service))));
+    }
+  }
+  input.oninput = () => {
+    write(active, input.value);
+    input.removeAttribute('aria-invalid');
+    feedback.textContent = '';
+    refresh();
+  };
+  input.onblur = () => {
+    try { profileValue(active, input.value); }
+    catch (error) {
+      input.setAttribute('aria-invalid', 'true');
+      feedback.textContent = error.message;
+    }
+  };
+  field.append(label, button('Retirer le lien', () => {
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    input.focus();
+  }), feedback);
+  container.replaceChildren(group, field);
+  refresh();
+}
+
+function platformLink(service, input) {
+  try { return profileValue(service, input); } catch { return ''; }
+}
+
+function paintProjectPlatforms(project) {
+  const container = get('projectPlatforms');
+  if (!container) return;
+  const values = pendingProjectLinks.get(project.id) ?? new Map();
+  paintPlatformEditor(container, projectServices, service => values.get(service) ??
+    (project.links ?? []).map(link => platformLink(service, link)).find(Boolean) ?? '', (service, value) => {
+    values.set(service, value);
+    pendingProjectLinks.set(project.id, values);
+    markDirty('project:' + project.id);
+  });
+}
+
 profileInput.addEventListener('input', () => {
   if (!profileActive) return;
   if (profileInput.value.trim()) draft.profileLinks[profileActive.id] = profileInput.value.trim();
@@ -536,20 +626,10 @@ function paintAstren() {
       markDirty('astren');
     };
   }
-  get('astrenLinks').replaceChildren(...astrenServices.map(service => {
-    const label = node('label', service.name);
-    const input = node('input');
-    input.type = 'url';
-    input.maxLength = 1000;
-    input.placeholder = 'https://…';
-    input.value = section.links[service.id] ?? '';
-    input.oninput = () => {
-      section.links[service.id] = input.value;
-      markDirty('astren');
-    };
-    label.append(input);
-    return label;
-  }));
+  paintPlatformEditor(get('astrenLinks'), astrenServices, service => section.links[service.id] ?? '', (service, value) => {
+    section.links[service.id] = value;
+    markDirty('astren');
+  });
   const releases = draft.projects.map(project => {
     const label = node('label', project.title || 'Projet sans titre');
     const select = node('select');
@@ -595,6 +675,7 @@ async function loadDraft() {
   publishedSound = normalizeSound(publicRow?.payload?.sound);
   changes.clear();
   pendingProjectForms.clear();
+  pendingProjectLinks.clear();
   selected = draft.projects[0];
   removedProject = undefined;
   isAdmin = true;
@@ -616,6 +697,7 @@ function hideEditor() {
   isAdmin = false;
   changes.clear();
   pendingProjectForms.clear();
+  pendingProjectLinks.clear();
   closeSoundPreview();
   draft = undefined;
   saved = undefined;
@@ -695,10 +777,12 @@ async function commitEdit(kind, value) {
     else saved.projects[index] = structuredClone(value);
     changes.delete('project:' + value.id);
     pendingProjectForms.delete(value.id);
+    pendingProjectLinks.delete(value.id);
   } else if (kind === 'remove_project') {
     saved.projects = saved.projects.filter(project => project.id !== value.id);
     changes.delete('project:' + value.id);
     pendingProjectForms.delete(value.id);
+    pendingProjectLinks.delete(value.id);
   } else if (kind === 'order') {
     const positions = new Map(value.map((id, index) => [id, index]));
     saved.projects.sort((a, b) => (positions.get(a.id) ?? Infinity) - (positions.get(b.id) ?? Infinity));
