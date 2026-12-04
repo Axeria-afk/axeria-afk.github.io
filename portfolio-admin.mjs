@@ -1,6 +1,6 @@
 import { checkedConfig, checkedLinks, connectPortfolio, mediaBucket, requireResult, normalizeSound } from './portfolio-cloud.mjs?v=liens-1';
 import { synthSound, soundSlots, soundVolumes } from './portfolio-sound.mjs';
-import { profileIcon, profileServices, profileValue, readProfileLinks } from './portfolio-links.mjs';
+import { astrenServices, profileIcon, profileServices, profileValue, readProfileLinks } from './portfolio-links.mjs?v=astren-1';
 
 const get = id => document.getElementById(id);
 const workspace = get('workspace');
@@ -95,6 +95,7 @@ for (const tab of document.querySelectorAll('[data-panel]')) {
     if (tab.dataset.panel !== 'workSound') closeSoundPreview();
     if (tab.dataset.panel !== 'workProjects') get('mediaPreview').querySelector('audio,video')?.pause();
     if (tab.dataset.panel === 'workInbox') loadInbox();
+    if (tab.dataset.panel === 'workAstren' && draft) paintAstren();
     if (draft) syncRevisions();
   });
 }
@@ -523,11 +524,56 @@ function paintCategories() {
   }));
 }
 
+const releaseTypes = [['single', 'Single'], ['ep', 'EP'], ['album', 'Album']];
+
+function paintAstren() {
+  if (!get('astrenFr')) return;
+  const section = draft.home.astren;
+  for (const [language, id] of [['fr', 'astrenFr'], ['en', 'astrenEn']]) {
+    get(id).value = section[language] ?? '';
+    get(id).oninput = event => {
+      section[language] = event.target.value;
+      markDirty('astren');
+    };
+  }
+  get('astrenLinks').replaceChildren(...astrenServices.map(service => {
+    const label = node('label', service.name);
+    const input = node('input');
+    input.type = 'url';
+    input.maxLength = 1000;
+    input.placeholder = 'https://…';
+    input.value = section.links[service.id] ?? '';
+    input.oninput = () => {
+      section.links[service.id] = input.value;
+      markDirty('astren');
+    };
+    label.append(input);
+    return label;
+  }));
+  const releases = draft.projects.map(project => {
+    const label = node('label', project.title || 'Projet sans titre');
+    const select = node('select');
+    select.replaceChildren(new Option('Masqué sur Astrën', ''), ...releaseTypes.map(([id, name]) => new Option(name, id)));
+    select.value = section.releases[project.id] ?? '';
+    select.onchange = () => {
+      if (select.value) section.releases[project.id] = select.value;
+      else delete section.releases[project.id];
+      markDirty('astren');
+    };
+    label.append(select);
+    return label;
+  });
+  get('astrenReleases').replaceChildren(...(releases.length ? releases : [node('p', 'Ajoute et enregistre un projet pour le proposer dans la discographie.')]));
+}
+
 function withDraftDefaults(value, draftRevision) {
   return {
     projects: Array.isArray(value.projects) ? value.projects : [],
     categories: draftRevision > 0 && Array.isArray(value.categories) ? value.categories : structuredClone(initialCategories),
-    home: { fr: value.home?.fr ?? {}, en: value.home?.en ?? {} },
+    home: {
+      ...value.home, fr: value.home?.fr ?? {}, en: value.home?.en ?? {},
+      astren: { ...value.home?.astren, links: value.home?.astren?.links ?? {}, releases: value.home?.astren?.releases ?? {} },
+    },
     profileLinks: readProfileLinks(value.profileLinks),
     sound: normalizeSound(value.sound),
   };
@@ -559,6 +605,7 @@ async function loadDraft() {
   paintProject();
   paintCategories();
   paintHome();
+  paintAstren();
   profileActive = undefined;
   get('profileLinkField').hidden = true;
   paintProfileLinks();
@@ -665,6 +712,20 @@ async function commitEdit(kind, value) {
 
 function saveChanges() {
   run('Enregistrement des modifications…', async () => {
+    if (activePanel === 'workAstren') {
+      const { fr, en, links, releases } = draft.home.astren;
+      const checked = Object.fromEntries(astrenServices.map(service => {
+        try { return [service.id, profileValue(service, links[service.id])]; }
+        catch (error) { throw new Error(service.name + ' : ' + error.message); }
+      }).filter(([, value]) => value));
+      const pendingHome = changes.has('home');
+      await commitEdit('home', { ...saved.home, astren: { fr: fr?.trim(), en: en?.trim(), links: checked, releases } });
+      if (pendingHome) changes.add('home');
+      changes.delete('astren');
+      syncRevisions();
+      announce('Page Astrën mise à jour sur le site.');
+      return;
+    }
     if (activePanel === 'workProjects') {
       if (!selected) return;
       captureProject();
@@ -680,7 +741,11 @@ function saveChanges() {
     if (!kind) return;
     if (kind === 'profileLinks') draft.profileLinks = checkedProfileLinks();
     if (kind === 'sound') draft.sound = normalizeSound(draft.sound);
-    await commitEdit(kind, draft[kind]);
+    if (kind === 'home') {
+      await commitEdit('home', { ...saved.home, fr: draft.home.fr, en: draft.home.en });
+    } else {
+      await commitEdit(kind, draft[kind]);
+    }
     if (kind === 'sound') {
       publishedSound = normalizeSound(draft.sound);
       paintSound();
@@ -1019,6 +1084,7 @@ get('categoryForm').addEventListener('submit', event => {
 });
 get('homeLanguage').addEventListener('change', paintHome);
 get('saveChanges').addEventListener('click', saveChanges);
+get('saveAstren')?.addEventListener('click', saveChanges);
 get('saveOrder').addEventListener('click', () => run('Enregistrement de l’ordre…', async () => {
   await commitEdit('order', draft.projects.map(project => project.id));
   announce('Ordre des projets mis à jour sur le site.');
