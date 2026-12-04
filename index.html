@@ -297,10 +297,9 @@
   const intro = document.getElementById('siteIntro');
   const locale=(navigator.languages?.[0]||navigator.language||'fr').toLowerCase().split('-')[0];
   const homeLanguage=locale==='en'?'en':'fr';
-  try{
-    const names=JSON.parse(localStorage.getItem('portfolioHomeText')||'{}')[homeLanguage]||{};
+  function setIntroNames(names){
     const words=Array.from(intro.querySelectorAll('.intro-word'));
-    const updated=[names.firstName||words[0].textContent,names.lastName||words[1].textContent];
+    const updated=[names.firstName||'Clément',names.lastName||'GUILLON'];
     const total=updated.reduce((count,word)=>count+Array.from(word).length,0);
     let index=0;
     words.forEach((word,i)=>{
@@ -313,7 +312,11 @@
       }));
     });
     intro.setAttribute('aria-label',updated.join(' ')+' · Astrën');
-  }catch{}
+  }
+  try{setIntroNames(JSON.parse(localStorage.getItem('portfolioHomeText')||'{}')[homeLanguage]||{});}catch{}
+  window.addEventListener('portfolio:published',event=>{
+    if(intro.open&&intro.classList.contains('is-waiting'))setIntroNames(event.detail.home[homeLanguage]||{});
+  });
   if (typeof intro.showModal !== 'function') return;
   const entry=document.getElementById('enterPortfolio');
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -633,6 +636,7 @@ function openProjectMedia(){
   return mediaDatabase;
 }
 function projectMediaUrl(key){
+  if(window.portfolioOnlineMedia)return window.portfolioOnlineMedia(key);
   if(!mediaUrls.has(key)){
     mediaUrls.set(key,openProjectMedia().then(db=>new Promise((resolve,reject)=>{
       const request=db.transaction('files').objectStore('files').get(key);
@@ -752,7 +756,9 @@ const homeTextGroups=[
   ]},
 ];
 const homeFields=homeTextGroups.flatMap(group=>group.fields);
+let publishedHomeText;
 function readHomeText(){
+  if(publishedHomeText)return publishedHomeText;
   try{
     const saved=JSON.parse(localStorage.getItem(homeTextKey)||'{}');
     return {fr:saved?.fr||{},en:saved?.en||{}};
@@ -769,6 +775,13 @@ function applyHomeText(){
     if(target)target.textContent=custom[key]||defaultHomeText(lang,key);
   }
 }
+window.addEventListener('portfolio:published',event=>{
+  const content=event.detail;
+  projects=content.projects;
+  projectTags=content.categories;
+  publishedHomeText=content.home;
+  applyLanguage();
+});
 window.addEventListener('hashchange',syncView);syncView();countVisit();applyLanguage();
 </script>
 <script>
@@ -1118,4 +1131,5 @@ window.addEventListener('hashchange',syncView);syncView();countVisit();applyLang
   attachParticles(hero,hero?.querySelector('.hero-emblem-crop'));
 })();
 </script>
+<script type="module" src="./portfolio-public.mjs"></script>
 </body></html>

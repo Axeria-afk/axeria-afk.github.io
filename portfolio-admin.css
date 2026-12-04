@@ -1,0 +1,27 @@
+:root{color-scheme:dark;--bg:#0b0e16;--panel:#151c2a;--line:#36425a;--text:#eef2ff;--muted:#a9b5cb;--accent:#ced7ff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(18px,calc((100vw - 1120px)/2));border-bottom:1px solid var(--line);background:#101622}
+.brand{color:inherit;text-decoration:none;font-weight:800;letter-spacing:.08em}.brand span{color:#a5b4fc}
+main{width:min(calc(100% - 36px),1120px);margin:32px auto}
+h1,h2,p{margin:0 0 12px}h1{font-size:clamp(28px,6vw,48px);letter-spacing:-.05em}
+h2{font-size:21px;letter-spacing:-.03em}.row h2{margin:0}
+#status{color:#b4c6ff;min-height:1.5em}
+.layout{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2fr);gap:14px}
+.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.login{max-width:410px}.home{margin-top:14px}.toolbar{margin-bottom:14px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}.toolbar p{flex:1 1 190px;margin:0;color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+label{display:grid;gap:4px;margin:0 0 12px;color:#c5d0e7;font-size:13px}
+input,textarea,select,button{font:inherit}input,textarea,select{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px;background:#0d131e;color:var(--text)}
+textarea{min-height:72px;resize:vertical}
+button{border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#232e43;color:var(--text);cursor:pointer}
+button:hover{border-color:#a5b4fc}button:disabled{opacity:.55;cursor:default}.primary{background:var(--accent);border-color:var(--accent);color:#15213c;font-weight:700}
+.danger{color:#ffd4d9}.media{border-block:1px solid var(--line);padding:10px 0;margin:7px 0 15px}
+#projects{list-style:none;padding:0;display:grid;gap:6px}#projects li{display:flex;align-items:center;gap:4px}
+.project-choice{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.project-choice[aria-pressed=true]{border-color:#a5b4fc}
+#categories form{display:flex;gap:4px;margin:6px 0}#categories input{flex:1}
+details summary{cursor:pointer;margin:8px 0}#categoryForm{align-items:end}#categoryForm label{margin:0;flex:1}
+@media(max-width:700px){.layout{grid-template-columns:1fr}}
+@media(max-width:420px){.fields{grid-template-columns:1fr}}

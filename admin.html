@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Administration · Clément GUILLON</title>
+  <link rel="stylesheet" href="./portfolio-admin.css">
+  <script type="module" src="./portfolio-admin.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./">CLÉMENT GUILLON<span>.</span></a>
+    <button id="signOut" type="button" hidden>Déconnexion</button>
+  </header>
+  <main>
+    <h1>Administration</h1>
+    <p id="status" role="status">Connexion à l’espace privé…</p>
+    <form id="login" class="panel login" hidden>
+      <label>Adresse e-mail <input type="email" name="email" autocomplete="username" required></label>
+      <label>Mot de passe <input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="primary" type="submit">Se connecter</button>
+    </form>
+
+    <div id="workspace" hidden>
+      <div class="toolbar">
+        <p id="revisions"></p>
+        <button id="importLocal" type="button">Récupérer mes projets locaux</button>
+        <button id="saveDraft" type="button">Enregistrer le brouillon</button>
+        <button id="publish" class="primary" type="button">Publier sur le site</button>
+      </div>
+      <div class="layout">
+        <section class="panel">
+          <div class="row"><h2>Projets</h2><button id="newProject" type="button">+ Ajouter</button></div>
+          <ol id="projects"></ol>
+          <details>
+            <summary>Gérer les catégories</summary>
+            <form id="categoryForm" class="row">
+              <label>Nom <input name="name" maxlength="60" required></label>
+              <button type="submit">Ajouter</button>
+            </form>
+            <div id="categories"></div>
+          </details>
+        </section>
+        <section class="panel">
+          <h2>Fiche du projet</h2>
+          <p id="empty">Sélectionne un projet ou ajoute-en un.</p>
+          <form id="project" hidden>
+            <label>Titre <input name="title" maxlength="100" required></label>
+            <div class="fields">
+              <label>Catégorie <select name="categoryId"></select></label>
+              <label>Rôle <input name="projectRole" maxlength="160"></label>
+            </div>
+            <label>Résumé français <textarea name="desc" maxlength="500"></textarea></label>
+            <label>Résumé anglais <textarea name="en" maxlength="500"></textarea></label>
+            <label>Descriptif détaillé <textarea name="details" maxlength="5000"></textarea></label>
+            <label>Liens des plateformes <textarea name="links" maxlength="4000" placeholder="Un lien HTTPS par ligne"></textarea></label>
+            <div class="fields">
+              <label>Début de l’aperçu (s) <input name="clipStart" type="number" min="0" step="0.1"></label>
+              <label>Fin de l’aperçu (s) <input name="clipEnd" type="number" min="0" step="0.1"></label>
+            </div>
+            <div class="media">
+              <label>Pochette <input type="file" data-media="cover" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+              <label>Audio <input type="file" data-media="audio" accept="audio/*,.wav,.aif,.aiff"></label>
+              <label>Vidéo <input type="file" data-media="video" accept="video/*,.mov"></label>
+              <p id="mediaStatus"></p>
+              <button id="removePlayback" type="button">Retirer le son ou la vidéo</button>
+              <button id="removeCover" type="button">Retirer la pochette</button>
+            </div>
+            <button type="button" class="danger" id="removeProject">Supprimer ce projet du brouillon</button>
+          </form>
+        </section>
+      </div>
+      <section class="panel home">
+        <div class="row">
+          <h2>Textes de l’accueil</h2>
+          <label>Langue <select id="homeLanguage"><option value="fr">Français</option><option value="en">English</option></select></label>
+        </div>
+        <div id="homeFields" class="fields"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
