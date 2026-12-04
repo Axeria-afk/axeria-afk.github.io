@@ -34,6 +34,8 @@ let selected;
 let busy = false;
 let isAdmin = false;
 let dirty = false;
+let soundDirty = false;
+let publishedSound = normalizeSound();
 let mediaPreviewVersion = 0;
 let soundPreviewVersion = 0;
 let stopBuiltInSound;
@@ -62,12 +64,18 @@ function syncRevisions() {
   get('draftCount').textContent = draft.projects.length;
   get('publicCount').textContent = publishedProjectCount;
   get('categoryCount').textContent = draft.categories.length;
-  get('draftState').hidden = !dirty;
+  get('draftState').hidden = !dirty && !soundDirty;
 }
 
 function markDirty() {
   dirty = true;
   syncRevisions();
+}
+
+function markSoundDirty() {
+  soundDirty = true;
+  syncRevisions();
+  paintSoundStatus();
 }
 
 for (const tab of document.querySelectorAll('[data-panel]')) {
@@ -83,7 +91,7 @@ for (const tab of document.querySelectorAll('[data-panel]')) {
 }
 
 window.addEventListener('beforeunload', event => {
-  if (!dirty) return;
+  if (!dirty && !soundDirty) return;
   event.preventDefault();
   event.returnValue = '';
 });
@@ -492,9 +500,11 @@ async function loadDraft() {
   revision = Number(row.revision);
   draft = withDraftDefaults(row.payload, revision);
   const publicRow = requireResult(publicResult);
-  published = publicRow?.revision ?? null;
+  published = Array.isArray(publicRow?.payload?.projects) ? publicRow.revision : null;
   publishedProjectCount = publicRow?.payload?.projects?.length ?? 0;
+  publishedSound = normalizeSound(publicRow?.payload?.sound);
   dirty = false;
+  soundDirty = false;
   selected = draft.projects[0];
   isAdmin = true;
   login.hidden = true;
@@ -513,6 +523,7 @@ async function loadDraft() {
 function hideEditor() {
   isAdmin = false;
   dirty = false;
+  soundDirty = false;
   closeSoundPreview();
   draft = undefined;
   selected = undefined;
@@ -569,6 +580,7 @@ async function saveDraft() {
   }));
   revision = Number(valid);
   dirty = false;
+  soundDirty = false;
   syncRevisions();
   syncProjectList();
 }
@@ -596,7 +608,7 @@ function closeSoundPreview() {
   preview.querySelector('audio')?.pause();
   preview.replaceChildren();
   preview.hidden = true;
-  get('playSound').textContent = 'Écouter';
+  get('playSound').textContent = 'Écouter le brouillon';
 }
 
 function paintSound() {
@@ -606,8 +618,19 @@ function paintSound() {
   get('soundVolumeValue').textContent = sound.volume + ' %';
   get('soundFade').value = draft.sound.fade / 1000;
   get('soundFadeValue').textContent = (draft.sound.fade / 1000).toLocaleString('fr') + ' s';
-  get('soundStatus').textContent = sound.path ? 'Fichier personnalisé' : 'Son intégré Astrën';
   get('removeSound').disabled = !sound.path;
+  paintSoundStatus();
+}
+
+function paintSoundStatus() {
+  const slot = soundSelector.value;
+  const draftSlot = draft.sound.slots[slot];
+  const liveSlot = publishedSound.slots[slot];
+  const label = sound => (sound.path ? 'fichier personnalisé' : 'son intégré') + ', ' + sound.volume + ' %';
+  const pending = draftSlot.path !== liveSlot.path || draftSlot.volume !== liveSlot.volume ||
+    draft.sound.fade !== publishedSound.fade;
+  get('soundStatus').textContent = 'Brouillon : ' + label(draftSlot) + ' · En ligne : ' +
+    label(liveSlot) + (pending ? ' · Publication en attente' : '');
 }
 
 soundSelector.addEventListener('change', paintSound);
@@ -617,12 +640,12 @@ get('soundVolume').addEventListener('input', event => {
   get('soundVolumeValue').textContent = volume + ' %';
   const preview = get('soundPreview').querySelector('audio');
   if (preview) preview.volume = volume / 100;
-  markDirty();
+  markSoundDirty();
 });
 get('soundFade').addEventListener('input', event => {
   draft.sound.fade = Math.round(Number(event.target.value) * 1000);
   get('soundFadeValue').textContent = Number(event.target.value).toLocaleString('fr') + ' s';
-  markDirty();
+  markSoundDirty();
 });
 get('soundFile').addEventListener('change', event => {
   const file = event.target.files[0];
@@ -635,7 +658,7 @@ get('soundFile').addEventListener('change', event => {
       upsert: false, ...(file.type ? { contentType: file.type } : {}),
     }));
     draft.sound.slots[slot].path = path;
-    markDirty();
+    markSoundDirty();
     event.target.value = '';
     paintSound();
     announce('Son ajouté. Il sera utilisé sur le site après publication.');
@@ -643,9 +666,22 @@ get('soundFile').addEventListener('change', event => {
 });
 get('removeSound').addEventListener('click', () => {
   delete draft.sound.slots[soundSelector.value].path;
-  markDirty();
+  markSoundDirty();
   paintSound();
 });
+get('publishSound').addEventListener('click', () => run('Publication des sons…', async () => {
+  closeSoundPreview();
+  const settings = normalizeSound(draft.sound);
+  revision = Number(requireResult(await client.rpc('publish_portfolio_sound', {
+    expected_revision: revision, next_sound: settings,
+  })));
+  draft.sound = settings;
+  publishedSound = normalizeSound(settings);
+  soundDirty = false;
+  syncRevisions();
+  paintSound();
+  announce('Sons publiés. Les autres modifications du portfolio sont toujours en brouillon.');
+}));
 get('playSound').addEventListener('click', async () => {
   const button = get('playSound');
   if (button.textContent === 'Arrêter') {
@@ -804,12 +840,14 @@ get('publish').addEventListener('click', () => run('Publication…', async () =>
   await saveDraft();
   published = requireResult(await client.rpc('publish_portfolio', { expected_revision: revision }));
   publishedProjectCount = draft.projects.length;
+  publishedSound = normalizeSound(draft.sound);
   syncRevisions();
+  paintSound();
   announce('Version publiée. Les visiteurs voient les nouveaux contenus en rechargeant la page.');
 }));
 get('signOut').addEventListener('click', async () => {
   if (busy) return;
-  if (dirty && !confirm('Quitter la session sans enregistrer le brouillon ?')) return;
+  if ((dirty || soundDirty) && !confirm('Quitter la session sans enregistrer le brouillon ?')) return;
   const { error } = await client.auth.signOut({ scope: 'local' });
   if (error) { announce(error.message); return; }
   hideEditor();

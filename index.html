@@ -657,7 +657,8 @@ function openProjectMedia(){
   return mediaDatabase;
 }
 function projectMediaUrl(key){
-  if(window.portfolioOnlineMedia)return window.portfolioOnlineMedia(key);
+  const online=window.portfolioOnlineMedia?.(key);
+  if(online!==undefined)return online;
   if(!mediaUrls.has(key)){
     mediaUrls.set(key,openProjectMedia().then(db=>new Promise((resolve,reject)=>{
       const request=db.transaction('files').objectStore('files').get(key);
@@ -825,6 +826,7 @@ window.addEventListener('hashchange',syncView);syncView();countVisit();applyLang
     }catch{return {fade:850,slots:{}};}
   }
   let config=readConfig();
+  const cloudSoundReady=new Promise(resolve=>window.addEventListener('portfolio:sound-ready',resolve,{once:true}));
   let synthModule;
   const builtInSound=(audio,slot)=>(synthModule??=import("./portfolio-sound.mjs")).then(module=>module.synthSound(audio,slot));
   let context;
@@ -859,6 +861,7 @@ window.addEventListener('hashchange',syncView);syncView();countVisit();applyLang
       const buffer=custom?projectMediaUrl('site-audio:'+slot).then(async url=>{
         if(!url)return builtInSound(audio,slot);
         const response=await fetch(url);
+        if(!response.ok)throw Error('Audio download failed');
         return audio.decodeAudioData(await response.arrayBuffer());
       }).catch(()=>builtInSound(audio,slot)):builtInSound(audio,slot);
       buffers.set(key,buffer);
@@ -938,7 +941,13 @@ window.addEventListener('hashchange',syncView);syncView();countVisit();applyLang
         if(config.slots[currentPage]?.custom)soundBuffer(context,currentPage);
       }
       const audio=await unlock;
+      let timeout;
+      await Promise.race([cloudSoundReady,new Promise(resolve=>{timeout=setTimeout(resolve,intro.open?750:250);})]);
+      clearTimeout(timeout);
       if(revision!==startRevision||!enabled||audioStarted)return;
+      for(const slot of [currentPage,'transition']){
+        if(config.slots[slot]?.custom)soundBuffer(audio,slot).catch(()=>{});
+      }
       audioStarted=true;
       if(!intro.open){
         introPending=false;
@@ -1001,8 +1010,8 @@ window.addEventListener('hashchange',syncView);syncView();countVisit();applyLang
     }
   });
 
-  window.addEventListener('portfolio:published',event=>{
-    const sound=event.detail.sound;
+  window.addEventListener('portfolio:sound-published',event=>{
+    const sound=event.detail;
     if(!sound)return;
     config={fade:sound.fade,slots:Object.fromEntries(Object.entries(sound.slots).map(([slot,value])=>[
       slot,{volume:value.volume,custom:Boolean(value.path)},
@@ -1136,5 +1145,5 @@ window.addEventListener('hashchange',syncView);syncView();countVisit();applyLang
   attachParticles(hero,hero?.querySelector('.hero-emblem-crop'));
 })();
 </script>
-<script type="module" src="./portfolio-public.mjs?v=liens-1"></script>
+<script type="module" src="./portfolio-public.mjs?v=sons-2"></script>
 </body></html>

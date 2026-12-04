@@ -37,6 +37,7 @@ async function loadPublishedPortfolio() {
   if (!row) return;
 
   const content = publicDocument(row.payload);
+  const hasSharedProjects = Array.isArray(row.payload.projects);
   showProfileLinks(content.profileLinks);
   const objects = new Map(content.projects.flatMap(project =>
     Object.entries(project.media).map(([kind, path]) => [project.id + ':' + kind, path])));
@@ -46,7 +47,7 @@ async function loadPublishedPortfolio() {
   const signed = new Map();
   window.portfolioOnlineMedia = key => {
     const path = objects.get(key);
-    if (!path) return Promise.resolve('');
+    if (!path) return hasSharedProjects || key.startsWith('site-audio:') ? Promise.resolve('') : undefined;
     const cached = signed.get(path);
     if (cached?.expires > Date.now()) return cached.url;
 
@@ -59,7 +60,10 @@ async function loadPublishedPortfolio() {
     signed.set(path, { expires: Date.now() + 55 * 60 * 1000, url });
     return url;
   };
-  window.dispatchEvent(new CustomEvent('portfolio:published', { detail: content }));
+  window.dispatchEvent(new CustomEvent('portfolio:sound-published', { detail: content.sound }));
+  if (hasSharedProjects) window.dispatchEvent(new CustomEvent('portfolio:published', { detail: content }));
 }
 
-loadPublishedPortfolio().catch(error => console.error('Chargement du portfolio partagé', error.message));
+loadPublishedPortfolio()
+  .catch(error => console.error('Chargement du portfolio partagé', error.message))
+  .finally(() => window.dispatchEvent(new Event('portfolio:sound-ready')));
