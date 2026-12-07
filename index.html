@@ -175,7 +175,7 @@
 .tag-edit-row .tag-delete{color:#ffd0d3}.tag-list{margin-top:12px}
 .like-project{display:inline-flex;align-items:center;gap:6px;min-width:50px;justify-content:center}
 .like-project[aria-pressed=true]{color:#ffb5ce;border-color:#bc6383;background:#492737}
-.like-project [aria-hidden=true]{font-size:17px;line-height:1}
+.like-project svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round}.like-project[aria-pressed=true] svg{fill:currentColor}
 .project-detail-actions{display:flex;justify-content:flex-end;margin-top:8px}
 
 .hero-stage{position:relative;display:grid;place-items:center;min-width:0;isolation:isolate}
@@ -646,7 +646,7 @@ function likeButton(project){
   const id=Number(project.id);
   const liked=projectLiked(id);
   return '<button type="button" class="smallbtn like-project" data-like-project="'+id+'" aria-pressed="'+liked+'" aria-label="'+
-    safe(t(liked?'unlikeProject':'likeProject')+' · '+project.title)+'"><span aria-hidden="true">'+(liked?'♥':'♡')+'</span><span class="like-count">'+Number(liked)+'</span></button>';
+    safe(t(liked?'unlikeProject':'likeProject')+' · '+project.title)+'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5 4.7 13.4C-.1 8.7 6.5 2.4 11 7l1 1 1-1c4.5-4.6 11.1 1.7 6.3 6.4z"/></svg><span class="like-count">'+Number(liked)+'</span></button>';
 }
 function updateEngagement(){
   for(const button of document.querySelectorAll('[data-like-project]')){
@@ -655,7 +655,6 @@ function updateEngagement(){
     const liked=projectLiked(project.id);
     button.setAttribute('aria-pressed',liked);
     button.setAttribute('aria-label',t(liked?'unlikeProject':'likeProject')+' · '+project.title);
-    button.querySelector('[aria-hidden]').textContent=liked?'♥':'♡';
     button.querySelector('.like-count').textContent=Number(liked);
   }
 }
