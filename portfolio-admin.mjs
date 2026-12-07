@@ -619,6 +619,15 @@ const releaseTypes = [['single', 'Single'], ['ep', 'EP'], ['album', 'Album']];
 function paintAstren() {
   if (!get('astrenFr')) return;
   const section = draft.home.astren;
+  for (const [language, id] of [['fr', 'astrenNewsFr'], ['en', 'astrenNewsEn']]) {
+    const input = get(id);
+    if (!input) continue;
+    input.value = section.news[language] ?? '';
+    input.oninput = () => {
+      section.news[language] = input.value;
+      markDirty('astren');
+    };
+  }
   for (const [language, id] of [['fr', 'astrenFr'], ['en', 'astrenEn']]) {
     get(id).value = section[language] ?? '';
     get(id).oninput = event => {
@@ -652,7 +661,8 @@ function withDraftDefaults(value, draftRevision) {
     categories: draftRevision > 0 && Array.isArray(value.categories) ? value.categories : structuredClone(initialCategories),
     home: {
       ...value.home, fr: value.home?.fr ?? {}, en: value.home?.en ?? {},
-      astren: { ...value.home?.astren, links: value.home?.astren?.links ?? {}, releases: value.home?.astren?.releases ?? {} },
+      astren: { ...value.home?.astren, links: value.home?.astren?.links ?? {}, releases: value.home?.astren?.releases ?? {},
+        news: value.home?.astren?.news ?? {} },
     },
     profileLinks: readProfileLinks(value.profileLinks),
     sound: normalizeSound(value.sound),
@@ -797,13 +807,14 @@ async function commitEdit(kind, value) {
 function saveChanges() {
   run('Enregistrement des modifications…', async () => {
     if (activePanel === 'workAstren') {
-      const { fr, en, links, releases } = draft.home.astren;
+      const { fr, en, links, releases, news } = draft.home.astren;
       const checked = Object.fromEntries(astrenServices.map(service => {
         try { return [service.id, profileValue(service, links[service.id])]; }
         catch (error) { throw new Error(service.name + ' : ' + error.message); }
       }).filter(([, value]) => value));
       const pendingHome = changes.has('home');
-      await commitEdit('home', { ...saved.home, astren: { fr: fr?.trim(), en: en?.trim(), links: checked, releases } });
+      await commitEdit('home', { ...saved.home, astren: { fr: fr?.trim(), en: en?.trim(), links: checked, releases,
+        news: { fr: news.fr?.trim(), en: news.en?.trim() } } });
       if (pendingHome) changes.add('home');
       changes.delete('astren');
       syncRevisions();
