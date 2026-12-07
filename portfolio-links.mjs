@@ -42,7 +42,10 @@ export function profileValue(service, input) {
   }
   const error = 'Renseigne un lien HTTPS de ' + service.name + '.';
   let url;
-  try { url = new URL(value); } catch { throw new Error(error); }
+  const address = service.id === 'linkedin' && !value.includes('://')
+    ? 'https://' + value
+    : value;
+  try { url = new URL(address); } catch { throw new Error(error); }
   if (url.protocol !== 'https:' || url.username || url.password ||
       !service.hosts.some(host => url.hostname === host || url.hostname.endsWith('.' + host))) {
     throw new Error(error);
