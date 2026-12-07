@@ -469,9 +469,9 @@
     });
     intro.setAttribute('aria-label',updated.join(' ')+' · Astrën');
   }
-  try{setIntroNames(JSON.parse(localStorage.getItem('portfolioHomeText')||'{}')[homeLanguage]||{});}catch{}
+  try{const home=JSON.parse(localStorage.getItem('portfolioHomeText')||'{}');setIntroNames({...home.en,...home.fr});}catch{}
   window.addEventListener('portfolio:published',event=>{
-    if(event.detail.hasSharedHome&&intro.open&&intro.classList.contains('is-waiting'))setIntroNames(event.detail.home[homeLanguage]||{});
+    if(event.detail.hasSharedHome&&intro.open&&intro.classList.contains('is-waiting'))setIntroNames({...event.detail.home.en,...event.detail.home.fr});
   });
   if (typeof intro.showModal !== 'function') return;
   const entry=document.getElementById('enterPortfolio');
@@ -702,7 +702,7 @@ function card(p,featured=false){
       <div class="project-card-heading"><span class="meta">${safe(category.toUpperCase())}</span><b>${safe(p.title)}</b></div>
     </div>
     <div class="cardbody">
-      <p>${safe(lang==='en'?(p.en||p.desc):p.desc)}</p>
+      <p>${safe(p.desc||p.en||'')}</p>
       ${featured!==true&&p.hasAudio&&!p.hasVideo?audioPlayer(p):''}
       <div class="project-card-footer">
         ${platformCards(p)}
@@ -732,7 +732,7 @@ function projectInfo(id){
   body.innerHTML=
     (project.hasVideo?projectPlayer(project,hasVideoExcerpt)+videoMode:project.hasAudio?audioPlayer(project,false):'')+
     (project.projectRole?'<p class="project-sheet-role"><strong>'+(lang==='fr'?'Rôle dans ce projet':'Role in this project')+'</strong><span>'+safe(project.projectRole)+'</span></p>':'')+
-    '<p class="project-details-text">'+safe(project.details||(lang==='en'?(project.en||project.desc):project.desc))+'</p>';
+    '<p class="project-details-text">'+safe(project.details||project.desc||project.en||'')+'</p>';
   const links=document.createElement('ul');
   links.className='project-links';
   const icons=platformCards(project);
@@ -1071,7 +1071,8 @@ function defaultHomeText(language,key){
   return homeTextDefaults[key]??copy[language][key];
 }
 function applyHomeText(){
-  const custom=readHomeText()[lang];
+  const homeText=readHomeText();
+  const custom={...homeText.en,...homeText.fr};
   const home=document.getElementById('home');
   for(const [key] of homeFields){
     const target=home.querySelector('[data-home-text="'+key+'"],[data-i18n="'+key+'"]');
@@ -1081,7 +1082,7 @@ function applyHomeText(){
 window.addEventListener('portfolio:reviews',event=>{reviews=event.detail.map(review=>({...review,state:'published'}));render();});
 const astrenNews=document.getElementById('astrenNews');
 function showAstrenNews(news){
-  const announcement=[news?.[lang],news?.[lang==='fr'?'en':'fr']].find(value=>typeof value==='string'&&value.trim());
+  const announcement=[news?.fr??news?.en].find(value=>typeof value==='string'&&value.trim());
   astrenNews.hidden=!announcement;
   document.getElementById('astrenNewsText').textContent=announcement||'';
   document.getElementById('astrenNewsRepeat').textContent=announcement||'';
@@ -1095,7 +1096,7 @@ window.addEventListener('portfolio:published',event=>{
   const artist=content.home.astren;
   showAstrenNews(artist?.news);
   if(!artist)return;
-  const artistText=artist[lang]||(lang==='en'?artist.fr:null);
+  const artistText=artist.fr??artist.en;
   if(typeof artistText==='string'&&artistText)document.querySelector('#astren [data-i18n="artistFull"]').textContent=artistText;
   const types=new Map([['single','Single'],['ep','EP'],['album','Album']]);
   const releases=projects.filter(project=>types.has(artist.releases?.[project.id]));
