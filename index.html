@@ -275,7 +275,37 @@
 }
 .logo-particles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .particle-depth-0{stroke:#94abeb}.particle-depth-1{stroke:#e8f0ff}.particle-depth-2{stroke:#bdf9f7}
-.project-video-mode{margin:0 0 12px}.form-trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.review-consent{display:flex;align-items:flex-start;gap:8px;margin:12px 0;color:#ced8e7;font-size:13px}.public-profile-links[hidden],#publicProfileTitle[hidden]{display:none}.public-profile-links .platform-link{width:44px;height:44px}.public-profile-links [data-platform=linkedin]{color:#87c8ff}.public-profile-links [data-platform=instagram]{color:#ff8bc7}.public-profile-links [data-platform=soundcloud]{color:#ff8650}</style></head><body>
+.project-video-mode{margin:0 0 12px}.form-trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.review-consent{display:flex;align-items:flex-start;gap:8px;margin:12px 0;color:#ced8e7;font-size:13px}.public-profile-links[hidden],#publicProfileTitle[hidden]{display:none}.public-profile-links .platform-link{width:44px;height:44px}.public-profile-links [data-platform=linkedin]{color:#87c8ff}.public-profile-links [data-platform=instagram]{color:#ff8bc7}.public-profile-links [data-platform=soundcloud]{color:#ff8650}@media (max-width:620px){
+  .shell{width:calc(100% - 2 * clamp(16px,5vw,28px))}
+  .topin{min-height:60px}
+  .top .tiny,.top .sound-toggle{width:44px;height:44px;padding:0}
+  #nav{top:100%;padding:8px clamp(16px,5vw,28px) 12px;gap:2px;box-shadow:0 12px 24px #0006;max-height:calc(100dvh - 60px);overflow:auto}
+  #nav .navlink{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border-radius:10px;font-size:15px}
+  #nav .navlink[aria-current=page]{background:#222a3c}
+  .hero{min-height:0;padding-block:34px 20px}
+  .hero-inner{gap:18px}
+  .hero h1{font-size:clamp(39px,12vw,70px);margin:14px 0 18px}
+  .hero h2{margin-bottom:10px}
+  .hero-stage{min-height:0;margin:0}
+  .hero-emblem{width:clamp(118px,38vw,180px)}
+  .hero .buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
+  .hero .buttons button{width:100%}
+  section.shell{padding-block:34px}
+  .home-section+.home-section{padding-top:0}
+  .grid,.cols{grid-template-columns:minmax(0,1fr);gap:14px}
+  .card,.cardbody,.panel,.astren>div{min-width:0;overflow-wrap:anywhere}
+  .cover{height:clamp(150px,49vw,225px)}
+  .cardfoot button,.platform-link,.tabbuttons button{min-height:44px}
+  .platform-link{min-width:44px}
+  .astren{padding:22px;gap:12px}
+  .astren-art{width:100px;height:100px;align-self:center}
+  .astren strong{font-size:clamp(40px,14vw,76px)}
+  .post-dialog{width:calc(100% - 24px);max-height:calc(100dvh - 24px);padding:16px;overscroll-behavior:contain}
+  .post-dialog button{min-height:44px}
+  .post-dialog video,.post-dialog audio{max-width:100%}
+  main input,main textarea,main select{font-size:16px}
+}
+</style></head><body>
 <dialog class="intro is-waiting" id="siteIntro" aria-label="Clément GUILLON · Astrën">
   <div class="intro-background" aria-hidden="true"></div>
   <div class="intro-scene">
@@ -388,7 +418,7 @@
 })();
 </script>
 
-<header class="top"><div class="shell topin"><a href="#home" class="logo" onclick="go('home')">CLÉMENT GUILLON<span>.</span></a><nav id="nav"><a class="navlink active" href="#home" data-nav="home" data-i18n="navHome">Accueil</a><a class="navlink" href="#projects" data-nav="projects" data-i18n="navProjects">Projets</a><a class="navlink" href="#astren" data-nav="astren">Astrën</a><a class="navlink" href="#reviews" data-nav="reviews" data-i18n="navReviews">Avis</a><a class="navlink" href="#contact" data-nav="contact" data-i18n="navContact">Contact</a></nav><div class="actions"><button type="button" class="tiny sound-toggle" id="siteSoundToggle" aria-pressed="false" title="Son du site">♪</button><button class="tiny hamb" aria-label="Menu" onclick="document.getElementById('nav').classList.toggle('open')">☰</button></div></div></header>
+<header class="top"><div class="shell topin"><a href="#home" class="logo" onclick="go('home')">CLÉMENT GUILLON<span>.</span></a><nav id="nav"><a class="navlink active" href="#home" data-nav="home" data-i18n="navHome">Accueil</a><a class="navlink" href="#projects" data-nav="projects" data-i18n="navProjects">Projets</a><a class="navlink" href="#astren" data-nav="astren">Astrën</a><a class="navlink" href="#reviews" data-nav="reviews" data-i18n="navReviews">Avis</a><a class="navlink" href="#contact" data-nav="contact" data-i18n="navContact">Contact</a></nav><div class="actions"><button type="button" class="tiny sound-toggle" id="siteSoundToggle" aria-pressed="false" title="Son du site">♪</button><button type="button" class="tiny hamb" id="mobileMenu" aria-label="Menu" aria-controls="nav" aria-expanded="false">☰</button></div></div></header>
 <main>
 <div id="home" class="view active"><div class="hero"><div class="shell hero-inner"><div><div class="eyebrow" data-i18n="heroEyebrow">PORTFOLIO — SON & IMAGE</div><h1><span data-intro-target data-home-text="firstName">Clément</span> <span class="surname" data-intro-target data-home-text="lastName">GUILLON</span><span style="color:#a5b4fc">.</span></h1><h2 data-i18n="heroTitle">Technicien Son Multidisciplinaire</h2><p class="specialties" data-home-text="specialties">Sound designer, sound recorder, dub recorder, sound composer, etc.</p><p class="lede" data-i18n="heroText">Je crée des univers sonores pour l'image, la musique et les expériences immersives. Découvrez mon travail et mon univers artistique Astrën.</p><div class="buttons"><button class="btn home-action primary" onclick="go('projects')" data-i18n="seeProjects">Découvrir mes projets ↗</button><button class="btn home-action" onclick="go('contact')" data-i18n="contactMe">Me contacter</button></div></div><div class="hero-stage" id="heroStage">
   <figure class="hero-emblem" role="img" aria-label="Logo Astrën"><div class="hero-emblem-crop"><svg class="logo-particles" viewBox="395 299 482 439" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round">
@@ -410,9 +440,26 @@ const deviceLanguage=(navigator.languages?.[0]||navigator.language||'fr').toLowe
 const views=Array.from(pageContent.querySelectorAll('.view'));
 const nav=document.getElementById('nav');
 const navLinks=Array.from(nav.querySelectorAll('.navlink'));
+const mobileMenu=document.getElementById('mobileMenu');
+const mobileLayout=matchMedia('(max-width:620px)');
+function setMobileMenu(open){
+  nav.classList.toggle('open',open);
+  mobileMenu.setAttribute('aria-expanded',String(open));
+}
+mobileMenu.addEventListener('click',()=>setMobileMenu(!nav.classList.contains('open')));
+mobileLayout.addEventListener('change',()=>setMobileMenu(false));
+document.addEventListener('click',event=>{
+  if(nav.classList.contains('open')&&!nav.contains(event.target)&&!mobileMenu.contains(event.target))setMobileMenu(false);
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&nav.classList.contains('open')){
+    setMobileMenu(false);
+    mobileMenu.focus();
+  }
+});
 let currentView;
 function showView(id){
-  nav.classList.remove('open');
+  setMobileMenu(false);
   if(currentView===id)return;
   pageContent.classList.toggle('has-navigation',currentView!==undefined);
   currentView=id;
