@@ -42,6 +42,8 @@ async function loadPublishedPortfolio() {
   const hasSharedProjects = Array.isArray(row.payload.projects);
   const profileCount = showLinks(document.getElementById('publicProfileLinks'), profileServices, content.profileLinks);
   document.getElementById('publicProfileTitle').hidden = !profileCount;
+  const homeLinks = document.getElementById('homeProfileLinks');
+  if (homeLinks) showLinks(homeLinks, profileServices, content.profileLinks);
   const artistLinks = document.getElementById('astrenPlatformLinks');
   if (artistLinks) showLinks(artistLinks, astrenServices, content.home.astren?.links);
   const objects = new Map(content.projects.flatMap(project =>
