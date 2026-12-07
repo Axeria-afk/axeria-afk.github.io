@@ -27,6 +27,11 @@ function showLinks(group, services, values) {
 async function loadPublishedPortfolio() {
   const client = await connectPortfolio(undefined, { publicOnly: true });
   if (!client) return;
+  window.portfolioLikeApi = {
+    read: async visitor => requireResult(await client.rpc('read_portfolio_likes', { visitor })),
+    set: async (project, visitor, desired) => requireResult(await client.rpc('set_portfolio_like', { project, visitor, desired })),
+  };
+  window.dispatchEvent(new Event('portfolio:likes-ready'));
   window.portfolioOnlineSubmit = async (kind, input) => {
     requireResult(await client.rpc('submit_portfolio_inbox', { entry_kind: kind, input }));
   };
