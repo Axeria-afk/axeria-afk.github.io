@@ -671,6 +671,20 @@ function withDraftDefaults(value, draftRevision) {
   };
 }
 
+async function refreshPublicLikes() {
+  const total = get('publicLikes');
+  if (!total || !isAdmin || document.hidden) return;
+  try {
+    const rows = requireResult(await client.rpc('read_portfolio_likes'));
+    if (isAdmin) total.textContent = rows.reduce((sum, row) => sum + Number(row.total), 0);
+  } catch {
+    total.textContent = '—';
+  }
+}
+
+document.addEventListener('visibilitychange', refreshPublicLikes);
+setInterval(refreshPublicLikes, 30000);
+
 async function loadDraft() {
   if (!requireResult(await client.rpc('is_portfolio_admin'))) throw new Error('Ce compte n’a pas accès à l’administration.');
   const [draftResult, publicResult] = await Promise.all([
@@ -693,6 +707,7 @@ async function loadDraft() {
   isAdmin = true;
   login.hidden = true;
   workspace.hidden = false;
+  refreshPublicLikes();
   get('signOut').hidden = false;
   syncRevisions();
   paintProject();
