@@ -1,6 +1,6 @@
 import { checkedConfig, checkedLinks, connectPortfolio, mediaBucket, requireResult, normalizeSound } from './portfolio-cloud.mjs?v=liens-1';
 import { synthSound, soundSlots, soundVolumes } from './portfolio-sound.mjs';
-import { astrenServices, profileIcon, profileServices, profileValue, projectServices, readProfileLinks } from './portfolio-links.mjs?v=plateformes-2';
+import { astrenServices, profileIcon, profileServices, profileValue, projectServices, readProfileLinks } from './portfolio-links.mjs?v=linkedin-1';
 
 const get = id => document.getElementById(id);
 const workspace = get('workspace');
@@ -468,7 +468,8 @@ function editProfile(service) {
   profileActive = service;
   get('profileLinkField').hidden = false;
   get('profileLinkLabel').textContent = service.name;
-  profileInput.type = service.id === 'email' ? 'email' : 'url';
+  profileInput.type = service.id === 'email' ? 'email' : service.id === 'linkedin' ? 'text' : 'url';
+  profileInput.inputMode = service.id === 'email' ? 'email' : 'url';
   profileInput.placeholder = service.id === 'email' ? 'contact@exemple.fr' : 'https://' + service.hosts[0] + '/…';
   profileInput.value = draft.profileLinks[service.id] ?? '';
   profileInput.removeAttribute('aria-invalid');
