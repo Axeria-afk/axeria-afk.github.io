@@ -24,7 +24,7 @@ const homeFields = {
   discoverArtist: 'Bouton de l’espace artiste',
 };
 const mediaTypes = ['cover', 'audio', 'video'];
-const fields = ['title', 'categoryId', 'projectRole', 'desc', 'en', 'details'];
+const fields = ['title', 'categoryId', 'projectRole', 'desc', 'details'];
 const starterPublicCount = 3;
 let client;
 let draft;
@@ -423,8 +423,7 @@ get('playClip').addEventListener('click', async () => {
 });
 
 function paintHome() {
-  const language = get('homeLanguage').value;
-  const content = draft.home[language];
+  const content = draft.home.fr;
   get('homeFields').replaceChildren(...Object.entries(homeFields).map(([field, label]) => {
     const wrapper = node('label', label);
     const input = node(['heroText', 'artistText', 'specialties'].includes(field) ? 'textarea' : 'input');
@@ -629,8 +628,10 @@ function paintAstren() {
     };
   }
   for (const [language, id] of [['fr', 'astrenFr'], ['en', 'astrenEn']]) {
-    get(id).value = section[language] ?? '';
-    get(id).oninput = event => {
+    const input = get(id);
+    if (!input) continue;
+    input.value = section[language] ?? '';
+    input.oninput = event => {
       section[language] = event.target.value;
       markDirty('astren');
     };
@@ -1177,7 +1178,6 @@ get('categoryForm').addEventListener('submit', event => {
     paintProjectCategories();
   } catch (error) { announce(error.message); }
 });
-get('homeLanguage').addEventListener('change', paintHome);
 get('saveChanges').addEventListener('click', saveChanges);
 get('saveAstren')?.addEventListener('click', saveChanges);
 get('saveOrder').addEventListener('click', () => run('Enregistrement de l’ordre…', async () => {
