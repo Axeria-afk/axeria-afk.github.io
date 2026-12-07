@@ -335,6 +335,30 @@
   .astren-news{order:-1;flex:auto;gap:7px;padding-inline:8px}
   .astren-news-label{letter-spacing:.06em}
 }
+.grid .card{display:flex;flex-direction:column;background:#111720}
+.grid .card .cover{height:clamp(170px,25vw,245px);flex:none;padding:18px 20px;align-items:end}
+.grid .card .cover:after{inset:0;width:100%;height:100%;transform:none;border:0;filter:none;background:linear-gradient(180deg,#0b101933 0%,transparent 27%,#11172066 52%,#111720 100%)}
+.project-card-heading{position:relative;z-index:1;min-width:0;display:grid;gap:5px}
+.project-card-heading b{overflow-wrap:anywhere}
+.project-card-heading .meta{margin:0;color:#a6e5d8}
+.grid .card .cardbody{display:flex;flex-direction:column;flex:1;padding-top:0}
+.grid .card .cardbody>p{min-height:0;margin:0 0 14px}
+.project-card-footer{margin-top:auto}
+.project-card-footer>.platform-links{padding-top:10px;margin-top:12px;border-top:1px solid #ffffff13}
+.project-wave{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;
+  min-height:54px;padding:4px 9px 4px 5px;background:#0d121b;border:1px solid #303a4d;border-radius:12px}
+.project-wave .round{width:44px;height:44px;font-size:16px}
+.project-wave .round:disabled{opacity:.55}
+.project-wave-seek{position:relative;min-width:0;height:44px;display:grid;align-items:center}
+.project-wave-seek .bars{width:100%;gap:2px;color:#8f9ec6;position:relative;pointer-events:none}
+.project-wave-seek .bars i{background:currentColor;flex:1;min-width:1px}
+.project-wave-fill{position:absolute;inset:0;display:grid;align-items:center;clip-path:inset(0 calc(100% - var(--played,0%)) 0 0)}
+.project-wave-fill .bars{color:#8de2d3}
+.project-wave input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.project-wave-seek:focus-within,.project-wave button:focus-visible{outline:2px solid #a5b4fc;outline-offset:2px;border-radius:6px}
+.project-wave-time{font-size:11px;color:#b8c2d4;font-variant-numeric:tabular-nums;white-space:nowrap}
+.project-details .project-wave{margin:18px 0}
+@media(max-width:620px){.grid .card .cover{height:clamp(160px,54vw,215px)}}
 </style></head><body>
 <dialog class="intro is-waiting" id="siteIntro" aria-label="Clément GUILLON · Astrën">
   <div class="intro-background" aria-hidden="true"></div>
@@ -535,7 +559,12 @@ function projectPlayer(p, preview=true){
   return '<video class="project-video" data-project-video="'+Number(p.id)+'" '+(preview?'data-project-clip':'')+' controls playsinline preload="none" aria-label="'+safe(t('projectVideo'))+'"></video>';
 }
 function audioPlayer(p, preview=true){
-  return '<audio class="project-audio" data-project-audio="'+Number(p.id)+'" '+(preview?'data-project-clip':'')+' controls preload="none"></audio>';
+  const bars=wave();
+  return `<div class="project-wave"><audio hidden data-project-audio="${Number(p.id)}" ${preview?'data-project-clip':''} preload="none"></audio>
+    <button class="round" type="button" aria-label="${lang==='fr'?'Lire le son':'Play audio'}">▶</button>
+    <div class="project-wave-seek"><div class="bars" aria-hidden="true">${bars}</div><div class="project-wave-fill" aria-hidden="true"><div class="bars">${bars}</div></div>
+      <input type="range" min="0" max="1000" value="0" disabled aria-label="${lang==='fr'?'Position de lecture':'Playback position'}"></div>
+    <span class="project-wave-time">0:00</span></div>`;
 }
 const platforms=[
   {id:'youtube',name:'YouTube',hosts:['youtube.com','youtu.be'],icon:'<path fill="currentColor" d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.7 12 4.7 12 4.7s-5.9 0-7.6.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.5 7.6.5 7.6.5s5.9 0 7.6-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8ZM10 15.3V8.7l5.7 3.3Z"/>'},
@@ -611,7 +640,23 @@ document.addEventListener('click',event=>{
 window.addEventListener('storage',event=>{
   if(event.key===visitKey||event.key?.startsWith(likeKeyPrefix)||event.key===null)updateEngagement();
 });
-function card(p){return `<article class="card" data-open-project="${Number(p.id)}"><div class="cover ${p.hasCover?'has-media':''}" style="--glow:${p.glow}">${projectCover(p)}${cardTags(p)}<b>${safe(p.title)}</b></div><div class="cardbody"><div class="meta">${safe(categoryName(p).toUpperCase())} · #${projects.indexOf(p)+1}</div><p>${safe(lang==='en'?(p.en||p.desc):p.desc)}</p>${p.hasVideo?'':p.hasAudio?audioPlayer(p):`<div class="playrow"><button class="round" title="${safe(t('demoAudio'))}" onclick="alert('${lang==='fr'?'Aucun fichier audio n’est encore connecté à cette maquette.':'No audio file is connected to this mockup yet.'}')">▶</button><div class="bars">${wave()}</div><span class="hint">--:--</span></div>`}${platformCards(p)}<div class="cardfoot">${likeButton(p)}<button class="smallbtn" onclick="projectInfo(${Number(p.id)})">${lang==='fr'?'Voir le projet':'View project'} ↗</button></div></div></article>`};function projectInfo(id){
+function card(p){
+  const category=categoryName(p);
+  return `<article class="card" data-open-project="${Number(p.id)}">
+    <div class="cover ${p.hasCover?'has-media':''}" style="--glow:${p.glow}">${projectCover(p)}
+      <div class="project-card-heading"><span class="meta">${safe(category.toUpperCase())}</span><b>${safe(p.title)}</b></div>
+    </div>
+    <div class="cardbody">
+      <p>${safe(lang==='en'?(p.en||p.desc):p.desc)}</p>
+      ${p.hasAudio&&!p.hasVideo?audioPlayer(p):''}
+      <div class="project-card-footer">
+        <div class="cardfoot">${likeButton(p)}<button class="smallbtn" onclick="projectInfo(${Number(p.id)})">${lang==='fr'?'Voir le projet':'View project'} ↗</button></div>
+        ${platformCards(p)}
+      </div>
+    </div>
+  </article>`;
+}
+function projectInfo(id){
   const project=projects.find(item=>Number(item.id)===id);
   if(!project)return;
   const dialog=document.getElementById('projectDetailsDialog');
@@ -656,12 +701,12 @@ function card(p){return `<article class="card" data-open-project="${Number(p.id)
       hydrateProjectMedia(body);
     });
   }
-  dialog.addEventListener('close',()=>body.replaceChildren(),{once:true});
+  dialog.addEventListener('close',()=>{body.querySelector('audio,video')?.pause();body.replaceChildren();},{once:true});
   dialog.showModal();
   hydrateProjectMedia(body);
 }
 pageContent.addEventListener('click',event=>{
-  if(event.target.closest('button,a,audio,video'))return;
+  if(event.target.closest('button,a,audio,video,input,.project-wave'))return;
   const card=event.target.closest('[data-open-project]');
   if(card)projectInfo(Number(card.dataset.openProject));
 });function render(){renderCategoryFilters();document.getElementById('featuredGrid').innerHTML=projects.slice(0,3).map(card).join('');document.getElementById('projectGrid').innerHTML=projects.filter(x=>filter==='all'||projectCategoryId(x)===filter).map(card).join('');hydrateProjectMedia();document.getElementById('reviewPublic').innerHTML=reviews.filter(x=>x.state==='published').map(x=>`<div class="review"><strong>${safe(x.name)}</strong><span class="hint">${safe(x.role)} · ${safe(x.company)}</span><p>${safe(x.message)}</p><span class="badge">${lang==='fr'?'Publié':'Published'}</span></div>`).join('')};
@@ -762,6 +807,66 @@ function projectMediaUrl(key){
   }
   return mediaUrls.get(key);
 }
+let activeProjectAudio;
+function wireProjectWave(media,project){
+  const row=media.closest('.project-wave');
+  const button=row.querySelector('button');
+  const seek=row.querySelector('input');
+  const time=row.querySelector('.project-wave-time');
+  const isClip=media.hasAttribute('data-project-clip');
+  const bounds=()=>{
+    if(!Number.isFinite(media.duration)||media.duration<=0)return [0,0];
+    const start=isClip?Math.min(Math.max(0,Number(project?.clipStart)||0),media.duration):0;
+    const end=isClip&&project?.clipEnd!=null?Math.min(media.duration,Number(project.clipEnd)):media.duration;
+    return start<end?[start,end]:[0,media.duration];
+  };
+  const format=seconds=>{
+    const whole=Math.floor(seconds);
+    return Math.floor(whole/60)+':'+String(whole%60).padStart(2,'0');
+  };
+  const update=()=>{
+    const [start,end]=bounds();
+    const elapsed=Math.max(0,Math.min(end-start,media.currentTime-start));
+    const progress=end>start?elapsed/(end-start):0;
+    seek.disabled=end<=start;
+    seek.value=Math.round(progress*1000);
+    row.style.setProperty('--played',(progress*100)+'%');
+    const elapsedLabel=format(elapsed);
+    time.textContent=end>start?elapsedLabel+' / '+format(end-start):elapsedLabel;
+    seek.setAttribute('aria-valuetext',elapsedLabel);
+    button.textContent=media.paused?'▶':'Ⅱ';
+    button.setAttribute('aria-label',media.paused?(lang==='fr'?'Lire le son':'Play audio'):(lang==='fr'?'Mettre en pause':'Pause audio'));
+  };
+  for(const name of ['loadedmetadata','durationchange','timeupdate','play','pause','ended'])media.addEventListener(name,update);
+  seek.addEventListener('input',()=>{
+    const [start,end]=bounds();
+    if(end>start)media.currentTime=start+(end-start)*Number(seek.value)/1000;
+    update();
+  });
+  const unavailable=()=>{
+    if(!row.isConnected||button.disabled)return;
+    const status=document.createElement('p');
+    status.className='hint';
+    status.setAttribute('role','status');
+    status.textContent=lang==='fr'?'Impossible de lire ce son.':'Unable to play this audio.';
+    row.after(status);
+    button.disabled=true;
+  };
+  media.addEventListener('error',unavailable);
+  button.addEventListener('click',async()=>{
+    if(!media.paused){media.pause();return;}
+    try{
+      if(!media.getAttribute('src'))await media.sourceReady;
+      if(!media.isConnected)return;
+      if(!media.getAttribute('src')){unavailable();return;}
+      if(activeProjectAudio!==media)activeProjectAudio?.pause();
+      activeProjectAudio=media;
+      await media.play();
+    }catch{unavailable();}
+  });
+  update();
+}
+window.addEventListener('portfolio:view',()=>activeProjectAudio?.pause());
 function hydrateProjectMedia(root=document){
   for(const media of root.querySelectorAll('[data-project-cover],[data-project-video],[data-project-audio]')){
     const kind=media.dataset.projectCover?'cover':media.dataset.projectAudio?'audio':'video';
@@ -787,7 +892,8 @@ function hydrateProjectMedia(root=document){
         }
       });
     }
-    if(kind!=='cover'){
+    if(kind==='audio')wireProjectWave(media,project);
+    if(kind==='video'){
       media.addEventListener('error',()=>{
         const message=document.createElement('p');
         message.className='hint';
@@ -795,7 +901,7 @@ function hydrateProjectMedia(root=document){
         media.after(message);
       },{once:true});
     }
-    projectMediaUrl(id+':'+kind).then(url=>{if(url&&media.isConnected)media.src=url;});
+    media.sourceReady=projectMediaUrl(id+':'+kind).then(url=>{if(url&&media.isConnected)media.src=url;});
     if(kind==='video'&&projects.some(p=>String(p.id)===id&&p.hasCover)){
       projectMediaUrl(id+':cover').then(url=>{if(url&&media.isConnected)media.poster=url;});
     }
