@@ -398,24 +398,7 @@
     intro.setAttribute('aria-label',updated.join(' ')+' · Astrën');
   }
   try{setIntroNames(JSON.parse(localStorage.getItem('portfolioHomeText')||'{}')[homeLanguage]||{});}catch{}
-  const astrenNews=document.getElementById('astrenNews');
-const astrenNewsToggle=document.getElementById('astrenNewsToggle');
-function setAstrenNewsPause(paused){
-  astrenNews.toggleAttribute('data-paused',paused);
-  astrenNewsToggle.setAttribute('aria-pressed',String(paused));
-  astrenNewsToggle.setAttribute('aria-label',lang==='fr'?'Mettre le défilement en pause':'Pause scrolling');
-  astrenNewsToggle.textContent=paused?'▶':'Ⅱ';
-}
-astrenNewsToggle.addEventListener('click',()=>setAstrenNewsPause(!astrenNews.hasAttribute('data-paused')));
-function showAstrenNews(news){
-  const announcement=[news?.[lang],news?.[lang==='fr'?'en':'fr']].find(value=>typeof value==='string'&&value.trim());
-  astrenNews.hidden=!announcement;
-  document.getElementById('astrenNewsLabel').textContent=lang==='fr'?'Actu':'News';
-  document.getElementById('astrenNewsText').textContent=announcement||'';
-  document.getElementById('astrenNewsRepeat').textContent=announcement||'';
-  setAstrenNewsPause(false);
-}
-window.addEventListener('portfolio:published',event=>{
+  window.addEventListener('portfolio:published',event=>{
     if(event.detail.hasSharedHome&&intro.open&&intro.classList.contains('is-waiting'))setIntroNames(event.detail.home[homeLanguage]||{});
   });
   if (typeof intro.showModal !== 'function') return;
