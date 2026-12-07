@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <title>Administration · Clément GUILLON</title>
   <link rel="stylesheet" href="./portfolio-admin.css?v=suppression-4">
-  <script type="module" src="./portfolio-admin.mjs?v=actualites-1"></script>
+  <script type="module" src="./portfolio-admin.mjs?v=champ-unique-1"></script>
 </head>
 <body>
   <header class="top">
@@ -66,8 +66,7 @@
               <label>Catégorie <select name="categoryId"></select></label>
               <label>Rôle <input name="projectRole" maxlength="160"></label>
             </div>
-            <label>Résumé français <textarea name="desc" maxlength="500"></textarea></label>
-            <label>Résumé anglais <textarea name="en" maxlength="500"></textarea></label>
+            <label>Résumé <textarea name="desc" maxlength="500"></textarea></label>
             <label>Descriptif détaillé <textarea name="details" maxlength="5000"></textarea></label>
             <section aria-label="Liens des plateformes">
               <h3>Liens des plateformes</h3>
@@ -102,22 +101,19 @@
       <section id="workHome" class="panel work-panel" hidden>
         <div class="row">
           <h2>Textes de l’accueil</h2>
-          <label>Langue <select id="homeLanguage"><option value="fr">Français</option><option value="en">English</option></select></label>
         </div>
         <div id="homeFields" class="fields"></div>
       </section>
       <section id="workAstren" class="panel work-panel" hidden>
         <h2>Page Astrën</h2>
         <div class="fields">
-          <label>Présentation française <textarea id="astrenFr" maxlength="1600" rows="4"></textarea></label>
-          <label>Présentation anglaise <textarea id="astrenEn" maxlength="1600" rows="4"></textarea></label>
+          <label>Présentation <textarea id="astrenFr" maxlength="1600" rows="4"></textarea></label>
         </div>
         <h3>Plateformes d’écoute</h3>
         <div id="astrenLinks"></div>
         <h3>Bandeau d’actualités</h3>
         <div class="fields">
-          <label>Annonce en français <input id="astrenNewsFr" maxlength="180" placeholder="Ex. Nouveau titre disponible sur SoundCloud"></label>
-          <label>Annonce en anglais <input id="astrenNewsEn" maxlength="180" placeholder="Ex. New track out on SoundCloud"></label>
+          <label>Annonce <input id="astrenNewsFr" maxlength="180" placeholder="Ex. Nouveau titre disponible sur SoundCloud"></label>
         </div>
         <h3>Discographie</h3>
         <p class="hint">Choisis les projets à afficher comme single, EP ou album. Leurs pochettes, extraits et liens se gèrent dans l’onglet Projets.</p>
