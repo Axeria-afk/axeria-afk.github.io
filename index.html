@@ -381,6 +381,31 @@
   text-shadow:0 2px 14px #000;
 }
 #projectDetailsDialog .project-detail-actions{margin-top:8px}
+.project-wave{
+  grid-template-columns:44px minmax(0,1fr) 78px;gap:8px;
+  min-height:48px;padding:0 6px 0 0;border:0;border-bottom:1px solid #a5b4fc32;
+  border-radius:0;background:linear-gradient(90deg,#161f31c4,#11162129);
+}
+.project-wave .round{position:relative;width:44px;height:44px;background:transparent;color:#dce4ff}
+.project-wave .round::after{
+  content:"";position:absolute;inset:5px;border:1px solid #8294c15c;border-radius:50%;
+  background:#263550;pointer-events:none;
+}
+.project-wave .round::before{position:absolute;inset:0;margin:auto;z-index:1}
+.project-wave .round:not([data-playing])::before{transform:translateX(1px)}
+.project-wave-seek .bars{gap:2px;color:#687b9d}
+.project-wave-seek .bars i{max-width:4px}
+.project-wave-fill .bars{color:#8de2d3}
+.project-wave-time{color:#b4c5dc}
+#projectDetailsDialog{width:min(410px,calc(100% - 24px));min-height:min(520px,calc(100dvh - 24px))}
+#projectDetailsDialog .project-video{max-height:min(260px,38dvh)}
+#featuredGrid .card .cover{height:clamp(124px,15vw,172px);padding-bottom:10px}
+#featuredGrid .cardbody{padding-bottom:14px}
+#featuredGrid .cardbody>p{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden;line-height:1.45;min-height:2.9em;margin-bottom:4px;
+}
+#featuredGrid .cardfoot{margin-top:7px}
 </style></head><body>
 <dialog class="intro is-waiting" id="siteIntro" aria-label="Clément GUILLON · Astrën">
   <div class="intro-background" aria-hidden="true"></div>
@@ -646,7 +671,7 @@ document.addEventListener('click',event=>{
 window.addEventListener('storage',event=>{
   if(event.key===visitKey||event.key?.startsWith(likeKeyPrefix)||event.key===null)updateEngagement();
 });
-function card(p){
+function card(p,featured=false){
   const category=categoryName(p);
   return `<article class="card" data-open-project="${Number(p.id)}">
     <div class="cover ${p.hasCover?'has-media':''}" style="--glow:${p.glow}">${projectCover(p)}
@@ -654,7 +679,7 @@ function card(p){
     </div>
     <div class="cardbody">
       <p>${safe(lang==='en'?(p.en||p.desc):p.desc)}</p>
-      ${p.hasAudio&&!p.hasVideo?audioPlayer(p):''}
+      ${featured!==true&&p.hasAudio&&!p.hasVideo?audioPlayer(p):''}
       <div class="project-card-footer">
         <div class="cardfoot">${likeButton(p)}<button class="smallbtn" onclick="projectInfo(${Number(p.id)})">${lang==='fr'?'Voir le projet':'View project'} ↗</button></div>
         ${platformCards(p)}
@@ -720,7 +745,7 @@ pageContent.addEventListener('click',event=>{
   if(event.target.closest('button,a,audio,video,input,.project-wave'))return;
   const card=event.target.closest('[data-open-project]');
   if(card)projectInfo(Number(card.dataset.openProject));
-});function render(){if(projectSoundMedia?.closest('.grid'))projectSoundMedia.pause();renderCategoryFilters();document.getElementById('featuredGrid').innerHTML=projects.slice(0,3).map(card).join('');document.getElementById('projectGrid').innerHTML=projects.filter(x=>filter==='all'||projectCategoryId(x)===filter).map(card).join('');hydrateProjectMedia();document.getElementById('reviewPublic').innerHTML=reviews.filter(x=>x.state==='published').map(x=>`<div class="review"><strong>${safe(x.name)}</strong><span class="hint">${safe(x.role)} · ${safe(x.company)}</span><p>${safe(x.message)}</p><span class="badge">${lang==='fr'?'Publié':'Published'}</span></div>`).join('')};
+});function render(){if(projectSoundMedia?.closest('.grid'))projectSoundMedia.pause();renderCategoryFilters();document.getElementById('featuredGrid').innerHTML=projects.slice(0,3).map(project=>card(project,true)).join('');document.getElementById('projectGrid').innerHTML=projects.filter(x=>filter==='all'||projectCategoryId(x)===filter).map(card).join('');hydrateProjectMedia();document.getElementById('reviewPublic').innerHTML=reviews.filter(x=>x.state==='published').map(x=>`<div class="review"><strong>${safe(x.name)}</strong><span class="hint">${safe(x.role)} · ${safe(x.company)}</span><p>${safe(x.message)}</p><span class="badge">${lang==='fr'?'Publié':'Published'}</span></div>`).join('')};
 for(const [id,kind] of [['reviewForm','review'],['contactForm','contact']]){
   const form=document.getElementById(id);
   form.addEventListener('submit',async event=>{
