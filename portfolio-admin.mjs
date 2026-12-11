@@ -94,6 +94,7 @@ for (const tab of document.querySelectorAll('[data-panel]')) {
       get(item.dataset.panel).hidden = item !== tab;
     }
     if (tab.dataset.panel !== 'workSound') closeSoundPreview();
+    if (tab.dataset.panel !== 'workHome') get('homeDemoPreview')?.pause();
     if (tab.dataset.panel !== 'workProjects') get('mediaPreview').querySelector('audio,video')?.pause();
     if (tab.dataset.panel === 'workInbox') loadInbox();
     if (tab.dataset.panel === 'workAstren' && draft) paintAstren();
@@ -422,7 +423,28 @@ get('playClip').addEventListener('click', async () => {
   try { await player.play(); } catch { announce('Impossible de lire cet extrait dans le navigateur.'); }
 });
 
+function paintHomeDemo(message) {
+  const player = get('homeDemoPreview');
+  if (!player) return;
+  const demo = draft?.home.demoAudio;
+  get('homeDemoStatus').textContent = message ?? (demo?.name || 'Aucun fichier audio ajouté.');
+  get('removeHomeDemo').hidden = !demo?.path;
+  player.pause();
+  player.hidden = true;
+  player.removeAttribute('src');
+  player.load();
+  if (!demo?.path) return;
+  mediaUrl(demo.path).then(url => {
+    if (draft?.home.demoAudio !== demo) return;
+    player.src = url;
+    player.hidden = false;
+  }).catch(() => {
+    if (draft?.home.demoAudio === demo) get('homeDemoStatus').textContent = 'Aperçu indisponible. Réimporte le fichier si nécessaire.';
+  });
+}
+
 function paintHome() {
+  paintHomeDemo();
   const content = draft.home.fr;
   get('homeFields').replaceChildren(...Object.entries(homeFields).map(([field, label]) => {
     const wrapper = node('label', label);
@@ -854,7 +876,7 @@ function saveChanges() {
     if (kind === 'profileLinks') draft.profileLinks = checkedProfileLinks();
     if (kind === 'sound') draft.sound = normalizeSound(draft.sound);
     if (kind === 'home') {
-      await commitEdit('home', { ...saved.home, fr: draft.home.fr, en: draft.home.en });
+      await commitEdit('home', { ...saved.home, fr: draft.home.fr, en: draft.home.en, demoAudio: draft.home.demoAudio ?? null });
     } else {
       await commitEdit(kind, draft[kind]);
     }
@@ -929,6 +951,35 @@ async function uploadMedia(project, kind, file, onProgress) {
   if (kind === 'audio') delete project.media.video;
   if (kind === 'video') delete project.media.audio;
 }
+
+get('homeDemoFile')?.addEventListener('change', event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  event.target.value = '';
+  run('Envoi de la bande démo…', async () => {
+    const status = get('homeDemoStatus');
+    status.textContent = 'Envoi de « ' + file.name + ' »…';
+    const extension = file.name.match(/\.([a-z0-9]{1,8})$/i)?.[1]?.toLowerCase() || 'bin';
+    const path = 'home-demo/audio/' + crypto.randomUUID() + '.' + extension;
+    try {
+      await uploadProjectAudio(path, file, audioContentTypes[extension] ?? (file.type || 'application/octet-stream'), percent => {
+        status.textContent = 'Envoi de la bande démo… ' + percent + ' %';
+      });
+    } catch (error) {
+      status.textContent = error.message;
+      throw error;
+    }
+    draft.home.demoAudio = { path, name: file.name.slice(0, 180) };
+    markDirty('home');
+    paintHomeDemo('Audio chargé. Enregistre les modifications pour le mettre en ligne.');
+    announce('Bande démo chargée.');
+  });
+});
+get('removeHomeDemo')?.addEventListener('click', () => {
+  draft.home.demoAudio = null;
+  markDirty('home');
+  paintHomeDemo('Enregistre les modifications pour retirer la bande démo du site.');
+});
 
 const soundSelector = get('soundSlot');
 soundSelector.replaceChildren(...Object.entries(soundSlots).map(([id, label]) => new Option(label, id)));
