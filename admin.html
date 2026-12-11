@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <title>Administration · Clément GUILLON</title>
   <link rel="stylesheet" href="./portfolio-admin.css?v=suppression-4">
-  <script type="module" src="./portfolio-admin.mjs?v=likes-1"></script>
+  <script type="module" src="./portfolio-admin.mjs?v=demo-1"></script>
 </head>
 <body>
   <header class="top">
@@ -104,6 +104,13 @@
           <h2>Textes de l’accueil</h2>
         </div>
         <div id="homeFields" class="fields"></div>
+        <div class="media">
+          <h3>Bande démo</h3>
+          <label>Importer ou remplacer le fichier audio <input id="homeDemoFile" type="file" accept="audio/*,.wav,.aif,.aiff"></label>
+          <p id="homeDemoStatus" class="hint" role="status"></p>
+          <audio id="homeDemoPreview" controls preload="none" hidden></audio>
+          <button id="removeHomeDemo" type="button" hidden>Retirer la bande démo</button>
+        </div>
       </section>
       <section id="workAstren" class="panel work-panel" hidden>
         <h2>Page Astrën</h2>
