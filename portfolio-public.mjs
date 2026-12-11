@@ -53,6 +53,9 @@ async function loadPublishedPortfolio() {
   if (artistLinks) showLinks(artistLinks, astrenServices, content.home.astren?.links);
   const objects = new Map(content.projects.flatMap(project =>
     Object.entries(project.media).map(([kind, path]) => [project.id + ':' + kind, path])));
+  const demoPath = content.home.demoAudio?.path;
+  const hasSharedDemo = typeof demoPath === 'string' && /^home-demo\/audio\/[0-9a-f-]{36}\.[a-z0-9]{1,8}$/.test(demoPath);
+  if (hasSharedDemo) objects.set('home-demo:audio', demoPath);
   for (const [slot, sound] of Object.entries(content.sound.slots)) {
     if (sound.path) objects.set('site-audio:' + slot, sound.path);
   }
@@ -78,6 +81,7 @@ async function loadPublishedPortfolio() {
     hasSharedProjects,
     hasSharedCategories: Array.isArray(row.payload.categories),
     hasSharedHome: Boolean(row.payload.home),
+    hasSharedDemo,
   } }));
 }
 
