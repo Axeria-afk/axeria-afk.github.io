@@ -450,6 +450,18 @@
   #home .astren>.astren-visual,#astren .astren>.astren-visual{flex:auto;min-height:114px;width:100%}
   .astren-visual .astren-art{width:107px;max-height:none}
 }
+.astren-visual .astren-particle-mark{
+  position:relative;display:grid;place-items:center;
+  width:min(64%,210px);aspect-ratio:1;
+}
+.astren-particle-mark .astren-art{width:100%;height:100%;max-height:none}
+.astren-particle-mark .logo-particles{opacity:0}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .astren-particle-mark :is(.astren-art,.logo-particles){transition:opacity 180ms ease}
+  .astren-particle-mark:hover .astren-art{opacity:0}
+  .astren-particle-mark:hover .logo-particles{opacity:1}
+}
+@media(max-width:620px){.astren-visual .astren-particle-mark{width:107px}}
 </style></head><body>
 <dialog class="intro is-waiting" id="siteIntro" aria-label="Clément GUILLON · Astrën">
   <div class="intro-background" aria-hidden="true"></div>
@@ -1404,8 +1416,8 @@ window.addEventListener('hashchange',syncView);syncView();countVisit();applyLang
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const cap=(value,min,max)=>Math.min(max,Math.max(min,value));
 
-  function attachParticles(host,stage){
-    const graphic=stage?.querySelector('svg');
+  function attachParticles(host,stage,{tilt=true}={}){
+    const graphic=stage?.querySelector('.logo-particles');
     if(!graphic||!host)return;
     const layers=Array.from(graphic.querySelectorAll('path'));
     const dots=[];
@@ -1435,8 +1447,8 @@ window.addEventListener('hashchange',syncView);syncView();countVisit();applyLang
       const delta=previousTime?cap((now-previousTime)/16.67,.35,1.65):1;
       previousTime=now;
       const active=pointer&&!reduced.matches?pointer:undefined;
-      const desiredYaw=active?cap((active.x/width-.5)*.51,-.25,.25):0;
-      const desiredPitch=active?cap((.5-active.y/height)*.51,-.25,.25):0;
+      const desiredYaw=active&&tilt?cap((active.x/width-.5)*.51,-.25,.25):0;
+      const desiredPitch=active&&tilt?cap((.5-active.y/height)*.51,-.25,.25):0;
       yaw+=(desiredYaw-yaw)*Math.min(.3,.16*delta);
       pitch+=(desiredPitch-pitch)*Math.min(.3,.16*delta);
       const cosY=Math.cos(yaw),sinY=Math.sin(yaw);
@@ -1515,6 +1527,16 @@ window.addEventListener('hashchange',syncView);syncView();countVisit();applyLang
     resize();
   }
   const hero=document.querySelector('.hero-emblem');
+  const graphic=hero?.querySelector('.logo-particles');
+  if(graphic&&matchMedia('(hover:hover)').matches&&!reduced.matches){
+    for(const solid of document.querySelectorAll('.astren-visual .astren-art')){
+      const mark=document.createElement('div');
+      mark.className='astren-particle-mark';
+      solid.before(mark);
+      mark.append(solid,graphic.cloneNode(true));
+      attachParticles(mark,mark,{tilt:false});
+    }
+  }
   attachParticles(hero,hero?.querySelector('.hero-emblem-crop'));
 })();
 </script>
